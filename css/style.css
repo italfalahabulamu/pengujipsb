@@ -167,3 +167,16 @@ details.bantu p,details.bantu li{font-size:14px;line-height:1.45;margin:4px 0}de
 .stick .navrow .rcap{font-size:12px;gap:6px;max-width:130px}
 .stick .navrow .rcap .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 }
+
+/* Rekap: rata dengan isi, ringkasan rapat, tabel muat tanpa geser di layar lebar */
+@media(min-width:760px){.stick{padding-left:0;padding-right:0}}
+.rsm{padding:14px 18px}.rsm>h2:first-child,.rsm>h3:first-child{margin-top:0}
+@media(min-width:800px){
+.rsm table.rk{width:100%}
+.rkw .rk:not(.rk-x){min-width:0;width:100%}
+.rkw .rk th,.rkw .rk td{padding:9px 6px;white-space:normal}
+.rkw .rk td.nm,.rkw .rk th.nm{white-space:nowrap}
+.rkw .rk td.ak{white-space:normal;width:1%}.rkw .rk .ak button{margin:2px 3px 2px 0}
+.rkw .rk .ak button{margin-right:3px;padding:6px 8px}
+}
+.tb.rkw{border:1px solid var(--l);border-radius:12px;background:var(--c)}
