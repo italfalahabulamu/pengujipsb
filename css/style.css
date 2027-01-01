@@ -66,3 +66,4 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .lpc>div{padding:8px 10px;display:flex;gap:8px}.lpc b{flex:0 0 52px;font-size:12px}.lps{background:color-mix(in srgb,var(--w) 10%,var(--c))}.lps b{color:var(--w)}.lpb{background:color-mix(in srgb,var(--a) 9%,var(--c))}.lpb b{color:var(--a)}
 .lp>p:last-child{margin-bottom:14px}
 .rs input,.rs select{border-bottom-color:var(--l)}
+.seg button{min-width:0;padding:10px 6px}.seg:has(button:nth-child(3):last-child) button{font-size:15px;line-height:1.25}
