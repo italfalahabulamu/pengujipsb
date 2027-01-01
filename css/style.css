@@ -38,3 +38,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .rk tbody tr{background:var(--c)}.rk tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 70%,var(--c))}.rk tbody th{background:inherit}
 .rk .nm{text-align:right;font-variant-numeric:tabular-nums}.rk .ak button{margin:0 6px 0 0;padding:6px 10px;font-size:13px}
 .rk-hapus td{white-space:normal;background:color-mix(in srgb,var(--w) 12%,var(--c))}.rk-hapus button{margin-left:6px}
+
+.cl .ok{color:var(--a);font-weight:600}.cl tr.aktif,.cl tr.aktif th{background:color-mix(in srgb,var(--a) 12%,var(--c))}.cl td{white-space:normal}.cl{min-width:560px}.cl button{margin:0;padding:6px 14px}
+
+.rs{min-width:640px}.rs td{vertical-align:middle}.rs input,.rs select{min-width:0;padding:7px 8px;font-size:14px}.rs td:nth-child(2) input{min-width:170px}.rs td:nth-child(3) input{min-width:110px}.rs td:nth-child(4) select{min-width:76px}
+.ok{color:var(--a);font-weight:600;font-size:13px}

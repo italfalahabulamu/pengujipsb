@@ -100,22 +100,32 @@ const same=(a,b)=>a.noreg&&b.noreg?a.noreg.trim().toLowerCase()==b.noreg.trim().
 async function putCalon(c){if(c.noreg&&Object.values(calon).some(o=>o.id!=c.id&&o.noreg.toLowerCase()==c.noreg.toLowerCase())){msg="No. pendaftaran "+c.noreg+" sudah dipakai calon lain.";render();return false}calon[c.id]=c;if(!db){ls.set("calon",calon);return}if(!c.nama.trim())return;
 try{await db.doc("calon/"+c.id).set(c);msg="Daftar calon tersimpan."}catch{msg="Gagal menyimpan daftar calon."}document.querySelector("#ft span").textContent=msg}
 async function delCalon(id){try{if(db)await db.doc("calon/"+id).delete();delete calon[id];if(!db)ls.set("calon",calon);msg="Calon dihapus dari daftar. Nilai tersimpan tidak ikut terhapus."}catch{msg="Gagal menghapus."}delId="";render()}
-function pick(){const s=el("select",{ariaLabel:"Pilih calon santri",onchange:e=>{const c=calon[e.target.value];if(!c)return;
+function pilihCalon(id){const c=calon[id];if(!c)return;
 if(cur.nama&&!same(cur,c)){if(dirty&&content(cur)){msg="Simpan dulu sebelum memilih calon lain.";return render()}cur=blank(cur.penguji);dirty=false}
 const old=!content(cur)&&Object.values(rows).find(r=>same(r,c)&&r.penguji==cur.penguji);
 if(old){cur=JSON.parse(JSON.stringify({...blank(),...old}));ls.set("draft",cur);dirty=false;msg="Membuka penilaian yang sudah tersimpan."}
-else{cur.nama=c.nama;cur.noreg=c.noreg;cur.jenjang=c.jenjang||"";msg="";draft()}render()}},
-el("option",{value:"",textContent:calonList().length?"— pilih —":"— isi daftar di tab Setting —"}),
-...calonList().filter(c=>c.nama).map(c=>el("option",{value:c.id,textContent:(c.noreg?c.noreg+" · ":"")+c.nama})));
-const m=calonList().find(c=>cur.nama&&same(cur,c));s.value=m?m.id:"";return el("div",{},el("label",{textContent:"Pilih calon santri"}),s)}
+else{cur.nama=c.nama;cur.noreg=c.noreg;cur.jenjang=c.jenjang||"";msg="";draft()}render()}
+let cari="";
+function pick(){const w=el("div",{},el("label",{textContent:"Daftar calon santri ("+calonList().filter(c=>c.nama).length+")"}));
+const L=calonList().filter(c=>c.nama);
+if(!L.length){w.append(el("p",{className:"m",textContent:"Belum ada calon. Isi daftar di tab Setting."}));return w}
+const box=el("input",{type:"search",placeholder:"Cari nama atau nomor",ariaLabel:"Cari calon",value:cari,oninput:e=>{cari=e.target.value;const pos=e.target.selectionStart;render();const n=document.querySelector('input[type=search]');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+const q=cari.trim().toLowerCase(),V=L.filter(c=>!q||(c.nama+" "+c.noreg).toLowerCase().includes(q));
+const t=el("table",{className:"rk cl"},el("thead",{},el("tr",{},...["No","Calon santri","No. daftar","Jenjang","Status","Aksi"].map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");
+V.forEach((c,i)=>{const mine=Object.values(rows).filter(r=>same(r,c)),ini=mine.find(r=>r.penguji==cur.penguji),aktif=cur.nama&&same(cur,c);
+const st=ini?el("span",{className:"ok",textContent:"Sudah dinilai · "+tgl(ini)+" "+jam(ini)}):el("span",{className:"m",textContent:"Belum dinilai"}),lain=mine.length&&!ini?el("div",{className:"m",textContent:"Dinilai penguji lain: "+mine.length}):null;
+tb.append(el("tr",{className:aktif?"aktif":""},el("td",{textContent:i+1}),el("th",{scope:"row",textContent:c.nama}),el("td",{textContent:c.noreg||"–"}),el("td",{textContent:c.jenjang||"–"}),el("td",{},st,lain),
+el("td",{},el("button",{className:aktif?"p":"",textContent:aktif?"Dipilih":ini?"Buka":"Nilai",ariaLabel:(ini?"Buka penilaian ":"Nilai ")+c.nama,onclick:()=>pilihCalon(c.id)}))))});
+if(!V.length)tb.append(el("tr",{},el("td",{colSpan:6,className:"m",textContent:"Tidak ada calon yang cocok."})));
+t.append(tb);w.append(box,el("div",{className:"tb rkw",style:"margin-top:8px"},t));return w}
 function setting(){const c=el("div");
 c.append(el("div",{className:"card"},el("label",{textContent:"Nama penguji (di perangkat ini)"}),el("input",{ariaLabel:"Nama penguji di perangkat ini",value:ls.get("penguji")||"",oninput:e=>{const before=ls.get("penguji")||"";ls.set("penguji",e.target.value);if(!cur.penguji||cur.penguji==before){cur.penguji=e.target.value;ls.set("draft",cur)}}}),el("div",{className:"m",textContent:"Otomatis terisi setiap aplikasi dibuka."})));
 if(db&&!calonReady){c.append(el("p",{className:"m",textContent:"Memuat daftar calon…"}));return c}
-const t=el("table",{},el("tr",{},...["No","Nama calon santri","No. pendaftaran","Jenjang",""].map(x=>el("th",{textContent:x}))));
+const t=el("table",{className:"rk rs"},el("thead",{},el("tr",{},...["No","Nama calon santri","No. pendaftaran","Jenjang","Penilaian","Aksi"].map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");
 calonList().forEach((r,i)=>{const inp=(k,l)=>el("input",{value:r[k],ariaLabel:l+" baris "+(i+1),onchange:e=>putCalon({...calon[r.id],[k]:e.target.value.trim()})});
 const j=el("select",{ariaLabel:"Jenjang baris "+(i+1),onchange:e=>putCalon({...calon[r.id],jenjang:e.target.value})},...["","SMP","SMA"].map(o=>el("option",{value:o,textContent:o||"—"})));j.value=r.jenjang;
-t.append(el("tr",{},el("td",{textContent:i+1}),el("td",{},inp("nama","Nama")),el("td",{},inp("noreg","Nomor")),el("td",{},j),el("td",{},el("button",{textContent:delId==r.id?"Yakin?":"✕",ariaLabel:"Hapus baris "+(i+1),onclick:()=>{if(delId==r.id)return delCalon(r.id);delId=r.id;render()}}))))});
-c.append(el("h2",{textContent:"Daftar calon santri ("+calonList().length+")"}),el("div",{className:"card tb"},t,el("button",{textContent:"+ Tambah baris",onclick:()=>{const id=uid();calon[id]={id,nama:"",noreg:"",jenjang:""};if(!db)ls.set("calon",calon);render()}})),
+const nn=Object.values(rows).filter(x=>r.nama&&same(x,r)).length;tb.append(el("tr",{},el("td",{textContent:i+1}),el("td",{},inp("nama","Nama")),el("td",{},inp("noreg","Nomor")),el("td",{},j),el("td",{},nn?el("span",{className:"ok",textContent:"Sudah dinilai "+nn+"×"}):el("span",{className:"m",textContent:"Belum dinilai"})),el("td",{className:"ak"},el("button",{className:delId==r.id?"danger":"",textContent:delId==r.id?"Ya, hapus":"Hapus",ariaLabel:"Hapus baris "+(i+1),onclick:()=>{if(delId==r.id)return delCalon(r.id);delId=r.id;render()}}))))});t.append(tb);
+c.append(el("h2",{textContent:"Daftar calon santri ("+calonList().length+")"}),el("div",{className:"card tb rkw"},t,el("button",{textContent:"+ Tambah baris",onclick:()=>{const id=uid();calon[id]={id,nama:"",noreg:"",jenjang:""};if(!db)ls.set("calon",calon);render()}})),
 el("div",{className:"card"},el("label",{textContent:"Tempel dari Excel (kolom: nama, no. pendaftaran, jenjang)"}),el("textarea",{rows:4,ariaLabel:"Tempel daftar calon",value:paste,oninput:e=>paste=e.target.value}),el("button",{textContent:"Masukkan ke tabel",onclick:async()=>{let n=0,skip=0;for(const line of paste.split(/\r?\n/)){const[nama="",noreg="",j=""]=line.split(/\t|;/).map(x=>x.trim());if(!nama||/^nama/i.test(nama))continue;const x={id:uid(),nama,noreg,jenjang:["SMP","SMA"].includes(j.toUpperCase())?j.toUpperCase():""};if(Object.values(calon).some(o=>same(o,x))){skip++;continue}if(await putCalon(x)===false){skip++;continue}n++}paste="";msg=n+" calon ditambahkan"+(skip?", "+skip+" dilewati karena sudah ada.":".");render()}})));
 return c}
 function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";
