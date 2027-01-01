@@ -1,0 +1,135 @@
+const Q={quran:[["Makhraj",40,"","Hampir tidak ada huruf tertukar","Huruf mirip sering tertukar","Belum mengenal huruf / harus dieja"],
+["Tajwid praktik",30,"","Hukum dasar hampir selalu tepat","3–5 salah per 10 ayat","Belum diterapkan"],
+["Kelancaran",15,"","Mengalir tanpa terputus","Sering berhenti, lanjut sendiri","Mengeja / tidak bisa lanjut"],
+["Hafalan 3 surah",15,"2 surah Paket 1 dan 1 surah Paket 2, acak","Tanpa salah dan bantuan","2–3 kali dibantu (total)","Tidak hafal"]],
+santri:[["Motivasi",20,"Kenapa kamu mau belajar di pesantren? Lanjutan: apa yang membuatmu bertahan jika terasa berat?","Alasan sendiri, spesifik, ada contoh / rencana","Awalnya dorongan orang tua, mulai menerima","Menolak / hanya dorongan orang lain"],
+["Gambaran pesantren",10,"Apa yang paling kamu khawatirkan di asrama, dan apa rencanamu?","Kekhawatiran nyata, rencana konkret, mau minta bantuan","Menyebut kekhawatiran, rencana masih umum","Tidak bisa menyebut / panik tanpa rencana"],
+["Kemandirian",15,"Apa yang sudah kamu kerjakan sendiri di rumah tanpa disuruh?","Sebagian besar sendiri, teratur; pernah menginap dengan baik","Sebagian sendiri, sering dibantu","Hampir semua dikerjakan orang lain"],
+["Emosi dan ketahanan",15,"Kalau malam hari rindu rumah, apa yang kamu lakukan?","Dua cara sehat atau lebih, mau bercerita","Satu cara sehat, belum yakin","Tidak punya cara / caranya merugikan"],
+["Relasi dan aturan",15,"Temanmu memakai barangmu tanpa izin. Apa yang kamu lakukan? Lanjutan: bagaimana jika ditegur guru?","Bicara baik, cari jalan tengah, minta bantuan bila perlu","Menghindar / membalas halus; bisa dibimbing","Membalas, marah besar, niat kekerasan"],
+["Ibadah dan adab",15,"Wudhu, rukun shalat, tasyahud, doa makan, doa tidur","5 butir benar","3 butir benar","0–1 butir benar"],
+["Komunikasi lisan",10,"Dinilai sepanjang sesi","Jelas, runtut, kalimat lengkap","Pendek, perlu dipancing","Tidak menjawab"]],
+wali:[["Mengenal anak",1,"Apa yang sudah dikerjakan anak sendiri dan apa yang masih perlu dibantu?","Spesifik, contoh nyata, tahu kelebihan dan hal yang perlu dibimbing","Umum tetapi masuk akal","Tidak dapat menyebutkan"],
+["Keputusan bersama",1,"Bagaimana keputusan mondok diambil dan apa tanggapan anak?","Dibicarakan bersama, anak setuju dengan alasannya","Dibicarakan, anak masih ragu","Anak menolak dan tidak dilibatkan"],
+["Dukungan saat sulit",1,"Jika anak menelepon menangis minta pulang, apa yang dilakukan? Lanjutan: bagaimana jika ia kena sanksi?","Menguatkan anak, koordinasi dengan pengasuh, mendukung sanksi mendidik","Bingung / dukungan bersyarat","Langsung menjemput, menyalahkan atau menolak aturan"]]};
+const TABS=["Data","Al-Qur'an","Santri","Wali","Hasil","Rekap","Setting"],K={1:"quran",2:"santri",3:"wali"};
+const $=id=>document.getElementById(id);
+function el(t,a={},...c){const e=document.createElement(t);for(const k in a){if(k.startsWith("on"))e[k]=a[k];else if(k in e)e[k]=a[k];else e.setAttribute(k,a[k])}e.append(...c.filter(x=>x!=null));return e}
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const blank=(p=ls.get("penguji")||"")=>({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),nama:"",noreg:"",jenjang:"",penguji:p,s:{},n:{},tajwid:"",dasar:"",spp:"",flag1:false,flag2:false,akademik:"",rek:""});
+let cur=ls.get("draft")||blank(),tab=0,db=null,rows=ls.get("rows")||{},msg="",ready=false,dirty=false;
+const stable=o=>JSON.stringify(o,(k,v)=>k=="waktu"?undefined:v&&typeof v=="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+const content=d=>Object.values(d.s).some(Boolean)||Object.values(d.n).some(Boolean)||!!(d.tajwid||d.dasar||d.spp||d.flag1||d.flag2||d.akademik||d.rek);
+const draft=()=>{dirty=true;ls.set("draft",cur)};
+function score(d,g){let a=0,w=0,n=0;Q[g].forEach((q,i)=>{const s=d.s[g+i];if(s){a+=s*20*q[1];w+=q[1];n++}});return{v:w?a/w:null,n,all:Q[g].length}}
+const f=v=>v==null?"–":(Math.round(v*10)/10).toString().replace(".",",");
+const tafsir=x=>{const v=x==null?null:Math.round(x*10)/10;return v==null?"":v>=90?"sangat baik":v>=70?"baik":v>=50?"cukup":v>=30?"kurang":"sangat kurang"};
+const full=d=>["quran","santri"].every(g=>{const x=score(d,g);return x.n==x.all});
+const ak=d=>d.akademik===""||isNaN(+d.akademik)?null:Math.min(100,Math.max(0,+d.akademik));
+function field(label,key,a={}){return el("div",{},el("label",{textContent:label}),el(a.rows?"textarea":"input",{...a,value:cur[key],ariaLabel:label,oninput:e=>{cur[key]=e.target.value;draft()}}))}
+function check(label,key){return el("label",{},el("input",{type:"checkbox",checked:cur[key],onchange:e=>{cur[key]=e.target.checked;draft()}}),label)}
+function choose(label,key,opts){const s=el("select",{ariaLabel:label,onchange:e=>{cur[key]=e.target.value;draft()}},...["",...opts].map(o=>el("option",{value:o,textContent:o||"— pilih —"})));s.value=cur[key];return el("div",{},el("label",{textContent:label}),s)}
+function item(g,q,i){const k=g+i,bar=el("div",{className:"s"});
+for(let v=1;v<=5;v++){const b=el("button",{textContent:v,className:cur.s[k]==v?"on":"",onclick:()=>{cur.s[k]=cur.s[k]==v?0:v;draft();[...bar.children].forEach((x,j)=>x.className=cur.s[k]==j+1?"on":"")}});bar.append(b)}
+return el("div",{className:"card"},el("b",{textContent:(i+1)+". "+q[0]+(g=="wali"?"":" ("+q[1]+")")}),el("div",{textContent:q[2]}),bar,
+el("div",{className:"m",textContent:"5 = "+q[3]}),el("div",{className:"m",textContent:"3 = "+q[4]}),el("div",{className:"m",textContent:"1 = "+q[5]}),
+el("input",{placeholder:"Bukti / catatan singkat",ariaLabel:"Catatan "+q[0],value:cur.n[k]||"",style:"margin-top:8px",oninput:e=>{cur.n[k]=e.target.value;draft()}}))}
+function result(){const c=el("div",{className:"card"}),q=score(cur,"quran"),s=score(cur,"santri"),w=score(cur,"wali");
+[["Al-Qur'an",q],["Wawancara santri",s],["Wawancara wali (terpisah)",w]].forEach(([l,x])=>c.append(el("p",{},el("b",{textContent:l+": "+f(x.v)}),el("span",{className:"m",textContent:` ${tafsir(x.v)} · ${x.n}/${x.all} dinilai`}))));
+const a=ak(cur),end=q.v!=null&&s.v!=null&&a!=null?q.v*.4+a*.3+s.v*.3:null;
+c.append(field("Nilai Akademik (0–100)","akademik",{type:"number",min:0,max:100,onchange:render}),el("p",{},el("b",{textContent:"Nilai akhir: "+f(end)+" "+tafsir(end)+(end!=null&&!full(cur)?" (BELUM LENGKAP)":"")})),el("div",{className:"m",textContent:"Al-Qur'an 40% + Akademik 30% + Wawancara santri 30%. Periksa jumlah butir yang dinilai sebelum memakai nilai."}),
+el("h2",{textContent:"Wajib ditindaklanjuti tim"}),check("Anak menolak mondok","flag1"),check("Cara mengatasi masalah merugikan diri / orang lain","flag2"),field("Rekomendasi dan alasan (1–3 kalimat)","rek",{rows:3}));return c}
+function group(){const m={};Object.values(rows).forEach(r=>{const k=(r.noreg||r.nama).trim().toLowerCase();(m[k]=m[k]||[]).push(r)});return Object.values(m)}
+const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
+let delRec="";
+function confirmBox(r){return el("div",{className:"card",role:"alertdialog"},el("div",{className:"w",textContent:"Hapus penilaian "+r.nama+" oleh "+(r.penguji||"tanpa nama")+"? Data yang dihapus tidak bisa dikembalikan."}),el("div",{className:"s"},el("button",{textContent:"Batal",onclick:()=>{delRec="";render()}}),el("button",{className:"danger",textContent:"Ya, hapus",onclick:()=>delRecord(r.id)})))}
+async function delRecord(id){try{if(db)await db.doc("penilaian/"+id).delete();else{const rest={...rows};delete rest[id];if(!ls.set("rows",rest))throw 0}
+delete rows[id];if(cur.id==id){cur=blank(cur.penguji);ls.set("draft",cur);dirty=false}msg="Penilaian dihapus."}catch{msg="Gagal menghapus. Coba lagi."}delRec="";render()}
+function recap(){const c=el("div");
+if(!ready)c.append(el("p",{className:"m",textContent:"Memuat data…"}));
+else if(!Object.keys(rows).length)c.append(el("p",{className:"m",textContent:"Belum ada penilaian tersimpan."}));
+group().forEach(g=>{const card=el("div",{className:"card"},el("b",{textContent:g[0].nama+(g[0].noreg?" · "+g[0].noreg:"")}),
+el("div",{textContent:`Rata-rata — Qur'an ${f(avg(g.map(r=>score(r,"quran").v)))} · Santri ${f(avg(g.map(r=>score(r,"santri").v)))} · Wali ${f(avg(g.map(r=>score(r,"wali").v)))}`}));
+if(g.some(r=>!full(r)))card.append(el("div",{className:"w",textContent:"Ada penilaian yang butirnya belum lengkap"}));
+if(g.some(r=>r.flag1||r.flag2))card.append(el("div",{className:"w",textContent:"⚠ Perlu tindak lanjut tim"}));
+if(g.some(r=>r.spp.startsWith("Perlu")))card.append(el("div",{className:"w",textContent:"SPP: tindak lanjut bendahara"}));
+g.forEach(r=>card.append(el("div",{className:"m",textContent:"Penguji: "+(r.penguji||"tanpa nama")}),delRec==r.id?confirmBox(r):el("div",{className:"s"},el("button",{textContent:"Edit",onclick:()=>{if(dirty){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))));c.append(card)});
+c.append(el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx}));return c}
+async function xlsx(){try{
+const list=Object.values(rows).sort((a,b)=>a.nama.localeCompare(b.nama));if(!list.length){msg="Belum ada penilaian tersimpan.";return render()}
+const wb=new ExcelJS.Workbook(),num=v=>v==null?null:Math.round(v*10)/10;
+const line={style:"thin",color:{argb:"FFB7C4BB"}},box={top:line,left:line,bottom:line,right:line};
+const paint=(c,bg,fg,size)=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:bg}};c.font={bold:true,color:{argb:fg},size:size||11};c.alignment={vertical:"middle",horizontal:"center",wrapText:true};c.border=box};
+const COL=["FF14532D","FF1D4E89","FF7C4A03","FF5B2A6E","FF8A1C1C"],SOFT=["FFDCEFE3","FFDCE8F7","FFFBEBD0","FFEFE0F5","FFF9DEDE"];
+function sheet(name,title,groups,data){const cols=groups.flatMap(g=>g[1]),n=cols.length;
+const ws=wb.addWorksheet(name,{views:[{state:"frozen",xSplit:2,ySplit:5}],pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"4:5"}});
+[[title,16,30],["Pesantren Modern Al-Falah Abu Lam U · Penerimaan Santri Baru 2027/2028",12,20],["Diunduh: "+new Date().toLocaleString("id-ID"),9,16]].forEach(([t,size,h],i)=>{const r=i+1;ws.getCell(r,1).value=t;ws.mergeCells(r,1,r,n);ws.getRow(r).height=h;const c=ws.getCell(r,1);if(i<2)paint(c,"FF14532D","FFFFFFFF",size);else c.font={italic:true,size,color:{argb:"FF5D6A61"}}});
+let at=1;groups.forEach(([label,cs,k])=>{ws.getCell(4,at).value=label;if(cs.length>1)ws.mergeCells(4,at,4,at+cs.length-1);cs.forEach((c,j)=>{paint(ws.getCell(4,at+j),COL[k],"FFFFFFFF");const h=ws.getCell(5,at+j);h.value=c[0];paint(h,SOFT[k],"FF1B241E",10);ws.getColumn(at+j).width=c[1]});at+=cs.length});
+ws.getRow(4).height=22;ws.getRow(5).height=34;
+data.forEach((vals,i)=>{const r=ws.addRow(vals);for(let j=1;j<=n;j++){const c=r.getCell(j);c.border=box;c.alignment={vertical:"top",wrapText:true,horizontal:typeof c.value=="number"?"center":"left"};if(i%2)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF3F6F3"}}}});
+ws.autoFilter={from:{row:5,column:1},to:{row:5+data.length,column:n}};return ws}
+const id=[["Nama calon",24],["No. daftar",13],["Jenjang",9],["Penguji",18]],who=r=>[r.nama,r.noreg,r.jenjang,r.penguji];
+sheet("Rekap","REKAP PENILAIAN SELEKSI SANTRI BARU",[["IDENTITAS",id,0],["NILAI",[["Al-Qur'an",11],["Akademik",11],["Wawancara santri",13],["Nilai akhir",11],["Tafsir",13],["Wawancara wali",13]],1],["TINDAK LANJUT",[["Status SPP",20],["Anak menolak mondok",13],["Cara merugikan diri / orang lain",15],["Rekomendasi dan alasan",45]],4]],
+list.map(r=>{const q=score(r,"quran").v,s=score(r,"santri").v,a=ak(r),end=q!=null&&s!=null&&a!=null?q*.4+a*.3+s*.3:null;return[...who(r),num(q),a,num(s),num(end),tafsir(end)+(end!=null&&!full(r)?" (belum lengkap)":""),num(score(r,"wali").v),r.spp,r.flag1?"Ya":"",r.flag2?"Ya":"",r.rek]}));
+const parts=[["quran","AL-QUR'AN (skor 1–5)",1],["santri","WAWANCARA SANTRI (skor 1–5)",2],["wali","WAWANCARA WALI (skor 1–5)",3]];
+sheet("Rincian skor","RINCIAN SKOR PER BUTIR",[["IDENTITAS",id,0],...parts.map(([g,l,k])=>[l,Q[g].map(q=>[q[0],14]),k]),["PENEMPATAN",[["Soal tajwid benar (dari 5)",13],["Huruf/harakat dasar",13]],0]],
+list.map(r=>[...who(r),...parts.flatMap(([g])=>Q[g].map((q,i)=>r.s[g+i]||null)),r.tajwid===""?null:+r.tajwid,r.dasar]));
+sheet("Catatan","BUKTI DAN CATATAN PENGUJI",[["IDENTITAS",id,0],...parts.map(([g,l,k])=>[l.replace(" (skor 1–5)",""),Q[g].map(q=>[q[0],28]),k])],
+list.map(r=>[...who(r),...parts.flatMap(([g])=>Q[g].map((q,i)=>r.n[g+i]||""))]));
+const data=new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),now=new Date(),p2=x=>String(x).padStart(2,"0"),
+who2=(ls.get("penguji")||cur.penguji||"").replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()||"Penguji",
+filename=who2+"-"+now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate())+"-"+p2(now.getHours())+"."+p2(now.getMinutes())+".xlsx";
+const d=window.claude&&await window.claude.use("downloads");if(d)await d.save({filename,data});else el("a",{href:URL.createObjectURL(data),download:filename}).click()
+}catch(e){console.error(e);msg="Unduhan dibatalkan atau gagal.";render()}}
+let saving=false;
+async function save(){if(saving)return;if(!ready){msg="Data masih dimuat, coba lagi sebentar.";return render()}if(!cur.nama.trim()||!cur.penguji.trim()){msg="Isi nama calon dan nama penguji dulu.";tab=0;return render()}
+if(Object.values(rows).some(r=>r.id!=cur.id&&same(r,cur)&&r.penguji.trim()==cur.penguji.trim())){msg="Calon ini sudah pernah Anda nilai. Buka dari tab Rekap untuk mengubahnya.";return render()}
+saving=true;msg="Menyimpan…";render();const r=JSON.parse(JSON.stringify({...cur,waktu:new Date().toISOString()}));
+try{if(db)await db.doc("penilaian/"+r.id).set(r);if(!db&&!ls.set("rows",{...rows,[r.id]:r}))throw 0;rows[r.id]=r;const ok=(db?"Tersimpan: ":"Tersimpan di perangkat ini saja: ")+r.nama;
+if(stable(cur)===stable({...r,id:cur.id})){cur=blank(ls.get("penguji")||r.penguji);ls.set("draft",cur);dirty=false;tab=0;msg=ok+". Siap untuk calon berikutnya.";scrollTo(0,0)}else{dirty=true;msg=ok+". Ada perubahan baru, tekan Simpan lagi."}}catch{msg="Gagal menyimpan. Isian masih ada, coba lagi."}saving=false;render()}
+let armed=false,calon=ls.get("calon")||{},calonReady=false,delId="",paste="";
+if(!cur.penguji)cur.penguji=ls.get("penguji")||"";
+const uid=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const calonList=()=>Object.values(calon).sort((a,b)=>a.noreg.localeCompare(b.noreg,"id",{numeric:true})||a.nama.localeCompare(b.nama));
+const same=(a,b)=>a.noreg&&b.noreg?a.noreg.trim().toLowerCase()==b.noreg.trim().toLowerCase():a.nama.trim().toLowerCase()==b.nama.trim().toLowerCase();
+async function putCalon(c){if(c.noreg&&Object.values(calon).some(o=>o.id!=c.id&&o.noreg.toLowerCase()==c.noreg.toLowerCase())){msg="No. pendaftaran "+c.noreg+" sudah dipakai calon lain.";render();return false}calon[c.id]=c;if(!db){ls.set("calon",calon);return}if(!c.nama.trim())return;
+try{await db.doc("calon/"+c.id).set(c);msg="Daftar calon tersimpan."}catch{msg="Gagal menyimpan daftar calon."}document.querySelector("#ft span").textContent=msg}
+async function delCalon(id){try{if(db)await db.doc("calon/"+id).delete();delete calon[id];if(!db)ls.set("calon",calon);msg="Calon dihapus dari daftar. Nilai tersimpan tidak ikut terhapus."}catch{msg="Gagal menghapus."}delId="";render()}
+function pick(){const s=el("select",{ariaLabel:"Pilih calon santri",onchange:e=>{const c=calon[e.target.value];if(!c)return;
+if(cur.nama&&!same(cur,c)){if(dirty&&content(cur)){msg="Simpan dulu sebelum memilih calon lain.";return render()}cur=blank(cur.penguji);dirty=false}
+const old=!content(cur)&&Object.values(rows).find(r=>same(r,c)&&r.penguji==cur.penguji);
+if(old){cur=JSON.parse(JSON.stringify({...blank(),...old}));ls.set("draft",cur);dirty=false;msg="Membuka penilaian yang sudah tersimpan."}
+else{cur.nama=c.nama;cur.noreg=c.noreg;cur.jenjang=c.jenjang||"";msg="";draft()}render()}},
+el("option",{value:"",textContent:calonList().length?"— pilih —":"— isi daftar di tab Setting —"}),
+...calonList().filter(c=>c.nama).map(c=>el("option",{value:c.id,textContent:(c.noreg?c.noreg+" · ":"")+c.nama})));
+const m=calonList().find(c=>cur.nama&&same(cur,c));s.value=m?m.id:"";return el("div",{},el("label",{textContent:"Pilih calon santri"}),s)}
+function setting(){const c=el("div");
+c.append(el("div",{className:"card"},el("label",{textContent:"Nama penguji (di perangkat ini)"}),el("input",{ariaLabel:"Nama penguji di perangkat ini",value:ls.get("penguji")||"",oninput:e=>{const before=ls.get("penguji")||"";ls.set("penguji",e.target.value);if(!cur.penguji||cur.penguji==before){cur.penguji=e.target.value;ls.set("draft",cur)}}}),el("div",{className:"m",textContent:"Otomatis terisi setiap aplikasi dibuka."})));
+if(db&&!calonReady){c.append(el("p",{className:"m",textContent:"Memuat daftar calon…"}));return c}
+const t=el("table",{},el("tr",{},...["No","Nama calon santri","No. pendaftaran","Jenjang",""].map(x=>el("th",{textContent:x}))));
+calonList().forEach((r,i)=>{const inp=(k,l)=>el("input",{value:r[k],ariaLabel:l+" baris "+(i+1),onchange:e=>putCalon({...calon[r.id],[k]:e.target.value.trim()})});
+const j=el("select",{ariaLabel:"Jenjang baris "+(i+1),onchange:e=>putCalon({...calon[r.id],jenjang:e.target.value})},...["","SMP","SMA"].map(o=>el("option",{value:o,textContent:o||"—"})));j.value=r.jenjang;
+t.append(el("tr",{},el("td",{textContent:i+1}),el("td",{},inp("nama","Nama")),el("td",{},inp("noreg","Nomor")),el("td",{},j),el("td",{},el("button",{textContent:delId==r.id?"Yakin?":"✕",ariaLabel:"Hapus baris "+(i+1),onclick:()=>{if(delId==r.id)return delCalon(r.id);delId=r.id;render()}}))))});
+c.append(el("h2",{textContent:"Daftar calon santri ("+calonList().length+")"}),el("div",{className:"card tb"},t,el("button",{textContent:"+ Tambah baris",onclick:()=>{const id=uid();calon[id]={id,nama:"",noreg:"",jenjang:""};if(!db)ls.set("calon",calon);render()}})),
+el("div",{className:"card"},el("label",{textContent:"Tempel dari Excel (kolom: nama, no. pendaftaran, jenjang)"}),el("textarea",{rows:4,ariaLabel:"Tempel daftar calon",value:paste,oninput:e=>paste=e.target.value}),el("button",{textContent:"Masukkan ke tabel",onclick:async()=>{let n=0,skip=0;for(const line of paste.split(/\r?\n/)){const[nama="",noreg="",j=""]=line.split(/\t|;/).map(x=>x.trim());if(!nama||/^nama/i.test(nama))continue;const x={id:uid(),nama,noreg,jenjang:["SMP","SMA"].includes(j.toUpperCase())?j.toUpperCase():""};if(Object.values(calon).some(o=>same(o,x))){skip++;continue}if(await putCalon(x)===false){skip++;continue}n++}paste="";msg=n+" calon ditambahkan"+(skip?", "+skip+" dilewati karena sudah ada.":".");render()}})));
+return c}
+function render(){const y=scrollY,a=$("app");a.textContent="";
+a.append(el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m",textContent:"Pesantren Modern Al-Falah Abu Lam U"+(cur.nama?" · Calon: "+cur.nama:"")}),
+el("nav",{},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",onclick:()=>{tab=i;render();scrollTo(0,0)}}))));
+if(tab==0)a.append(el("div",{className:"card"},pick(),field("Nama calon santri","nama"),field("Nomor pendaftaran","noreg"),choose("Jenjang","jenjang",["SMP","SMA"]),field("Nama penguji","penguji")),
+el("p",{className:"m",textContent:"Jika ragu, pilih skor lebih rendah dan catat. Butir yang tidak diuji biarkan kosong. Nilai mandiri sebelum berdiskusi; jangan memberi label psikologis."}));
+else if(K[tab]){const g=K[tab];if(g=="santri")a.append(el("p",{className:"m",textContent:"Awali obrolan hangat 2–3 menit (tidak dinilai). Bacakan pertanyaan sama persis dan berurutan."}));
+if(g=="quran")a.append(el("p",{className:"m",textContent:"Al-Fatihah dan 10 ayat pilihan."}));
+Q[g].forEach((q,i)=>a.append(item(g,q,i)));
+if(g=="quran")a.append(el("div",{className:"card"},choose("Soal tajwid benar (penempatan, tidak dinilai)","tajwid",["0","1","2","3","4","5"]),choose("Huruf hijaiyah dan harakat dasar (jika makhraj / kelancaran = 1)","dasar",["Ya","Belum"])));
+if(g=="wali")a.append(el("div",{className:"card"},el("b",{textContent:"SPP (tidak diberi skor)"}),el("div",{className:"m",textContent:"SPP mencakup pendidikan, asrama, konsumsi. Tanyakan rencana pembayaran dan langkah bila ada kesulitan. Jangan tanyakan gaji atau minta bukti penghasilan. Keringanan lewat jalur tertulis panitia."}),choose("Status","spp",["Sudah dipahami","Perlu tindak lanjut bendahara"])))}
+else a.append(tab==4?result():tab==5?recap():setting());
+const ft=$("ft");ft.textContent="";ft.append(el("button",{className:"p",textContent:"Simpan",disabled:saving,onclick:save}),
+el("button",{textContent:armed?"Ketuk lagi: buang isian belum disimpan":"Calon baru",onclick:()=>{if(dirty&&!armed){armed=true;return render()}armed=false;cur=blank(ls.get("penguji")||cur.penguji);ls.set("draft",cur);dirty=false;msg="";tab=0;render()}}),
+el("span",{className:"m",textContent:msg,role:"status"}));scrollTo(0,y)}
+const unsaved=()=>rows[cur.id]?stable(rows[cur.id])!==stable(cur):!!(cur.nama||content(cur));
+dirty=unsaved();render();
+(async()=>{try{db=window.claude?await window.claude.use("db"):null}catch{db=null}
+if(!db){ready=true;return render()}rows={};calon={};
+db.collection("calon").onSnapshot(s=>{calon=Object.fromEntries(Object.entries(calon).filter(([k,v])=>!v.nama));s.docs.forEach(d=>calon[d.id]=JSON.parse(JSON.stringify(d.data())));calonReady=true;if((tab==6||tab==0)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},()=>{msg="Daftar calon tidak bisa dimuat.";calonReady=true;render()});
+db.collection("penilaian").onSnapshot(s=>{rows={};s.docs.forEach(d=>rows[d.id]=JSON.parse(JSON.stringify(d.data())));ready=true;dirty=unsaved();if(tab==5)render()},()=>{msg="Data bersama tidak bisa dimuat.";ready=true;render()})})();
