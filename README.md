@@ -17,7 +17,7 @@ dengan backend yang memiliki login dan aturan akses.
 1. Tab **Setting**: isi nama penguji dan daftar calon santri (bisa ditempel dari Excel).
 2. Tab **Data**: pilih calon.
 3. Isi tab **Al-Qur'an**, **Santri**, **Wali**, **Hasil**, lalu **Simpan**.
-4. Tab **Rekap**: edit, hapus, dan unduh Excel.
+4. Tab **Rekap**: cari, saring (jenjang, status), urutkan, edit, hapus, cetak satu lembar A4, dan unduh Excel.
 
 ## Struktur
 | Berkas | Isi |
@@ -26,6 +26,9 @@ dengan backend yang memiliki login dan aturan akses.
 | `css/style.css` | Tampilan |
 | `js/app.js` | Logika; pertanyaan, bobot, dan jangkar skor ada di `const Q` |
 | `img/psb-logo.webp` | Logo PSB di kepala halaman |
+| `sw.js`, `manifest.webmanifest` | Service worker (cache offline) dan manifes PWA |
+| `tests/` | Tes otomatis Playwright (`npm test`), memakai data contoh |
+| `docs/` | Rencana dan catatan pengembangan |
 | `vendor/exceljs.min.js` | ExcelJS 4.4.0 (lisensi MIT) untuk ekspor Excel |
 
 ## Privasi
@@ -53,3 +56,21 @@ Tombol "Unduh semua data (ZIP)" di tab Rekap dan Setting membuat satu berkas ZIP
 ## Gabung data banyak penguji (untuk panitia)
 
 Di tab Setting ada kartu "Gabung data banyak penguji". Kumpulkan berkas ZIP hasil "Unduh semua data" dari tiap penguji (berkas cadangan JSON juga boleh), pilih semuanya sekaligus, lalu unduh hasil gabungan. Hasilnya satu ZIP bernama `Gabungan Penguji - tanggal jam.zip` berisi `Cadangan-gabungan.json`, `Rekap-gabungan.xlsx`, dan folder `Rekaman/<nama penguji>/`. Data di perangkat panitia tidak diubah. Berkas yang dobel dilewati dan berkas yang salah dilaporkan.
+
+## Tes otomatis
+
+Tes memakai data contoh buatan sendiri dan tidak menyentuh data asli.
+
+```
+npm install      # memasang Playwright (hanya untuk tes)
+npx playwright install chromium
+npm test         # menyalakan server lokal di port 8765 lalu menjalankan semua tes
+npm test -- rekap   # hanya berkas tes yang namanya memuat "rekap"
+```
+
+Bila Chromium sudah ada di mesin, atur `CHROMIUM_PATH` ke berkas peramban itu.
+
+## Tentang aplikasi (Setting)
+
+Kartu "Tentang aplikasi" menampilkan versi cache (`VERSI` di `sw.js`), apakah aplikasi siap dipakai tanpa sinyal,
+pemakaian penyimpanan perangkat, dan status penyimpanan permanen. Kepala halaman menampilkan penanda "Offline" bila tidak ada sinyal.
