@@ -49,7 +49,7 @@ c.append(el("div",{className:"card hero "+k},el("div",{className:"big",textConte
 el("span",{className:"tag2 "+(lengkap?"ok2":"w2"),textContent:lengkap?"Semua butir dinilai":"Belum lengkap"}),
 el("div",{className:"m",textContent:"Qur'an 40% · Akademik 30% · Santri 30%"})));
 const kurang=[["quran","Al-Qur'an",1],["santri","Santri",2]].map(([g,l,t])=>[l,t,Q[g].length-score(cur,g).n]).filter(x=>x[2]>0);
-if(kurang.length)c.append(el("div",{className:"card miss"},...kurang.map(([l,t,n])=>el("div",{className:"s"},el("span",{textContent:l+": "+n+" butir belum dinilai"}),el("button",{type:"button",textContent:"Lengkapi",onclick:()=>{tab=t;render();scrollTo(0,0)}})))));
+if(kurang.length)c.append(el("div",{className:"card miss"},el("b",{textContent:"Masih ada butir belum dinilai"}),...kurang.map(([l,t,n])=>el("button",{type:"button",className:"p gol",textContent:"Isi "+l+" ("+n+" butir lagi)",onclick:()=>{tab=t;render();scrollTo(0,0)}}))));
 const row=(l,x)=>el("div",{className:"rr"},el("span",{textContent:l}),el("b",{textContent:f(x.v)}));
 c.append(el("div",{className:"card"},row("Al-Qur'an",q),row("Wawancara santri",s),row("Wawancara wali (tidak masuk nilai akhir)",w),field("Nilai akademik (0–100)","akademik",{type:"number",inputMode:"decimal",min:0,max:100,onchange:render})),
 el("div",{className:"card"},el("b",{textContent:"Perlu ditindaklanjuti tim?"}),check("Anak menolak mondok","flag1"),check("Cara mengatasi masalah merugikan diri / orang lain","flag2"),field("Rekomendasi dan alasan (1–3 kalimat)","rek",{rows:3})));return c}
