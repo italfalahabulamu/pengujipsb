@@ -49,3 +49,7 @@ Data nilai dan rekaman tetap hanya di perangkat masing-masing penguji. Jangan un
 ## Unduh semua data
 
 Tombol "Unduh semua data (ZIP)" di tab Rekap dan Setting membuat satu berkas ZIP bernama `Nama Penguji - tanggal jam.zip`. Isinya `Cadangan-data.json` (bisa dipulihkan di Setting), `Rekap-penilaian.xlsx`, dan folder `Rekaman/` berisi semua file rekaman di perangkat itu. Simpan di tempat aman dan jangan unggah ke repositori umum.
+
+## Gabung data banyak penguji (untuk panitia)
+
+Di tab Setting ada kartu "Gabung data banyak penguji". Kumpulkan berkas ZIP hasil "Unduh semua data" dari tiap penguji (berkas cadangan JSON juga boleh), pilih semuanya sekaligus, lalu unduh hasil gabungan. Hasilnya satu ZIP bernama `Gabungan Penguji - tanggal jam.zip` berisi `Cadangan-gabungan.json`, `Rekap-gabungan.xlsx`, dan folder `Rekaman/<nama penguji>/`. Data di perangkat panitia tidak diubah. Berkas yang dobel dilewati dan berkas yang salah dilaporkan.

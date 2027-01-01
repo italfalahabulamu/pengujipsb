@@ -233,6 +233,55 @@ filename=who+" - "+now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate
 const d=window.claude&&await window.claude.use("downloads");if(d)await d.save({filename,data:z});else{const u=URL.createObjectURL(z);el("a",{href:u,download:filename}).click();setTimeout(()=>URL.revokeObjectURL(u),8000)}
 msg="Unduhan siap: "+Object.keys(rows).length+" penilaian, "+nr+" rekaman ("+(z.size/1048576).toFixed(1).replace(".",",")+" MB). Simpan di tempat aman."}
 catch(e){console.error(e);msg=e&&e.message=="zip64"?"Data terlalu besar untuk satu berkas ZIP. Unduh rekaman satu per satu dari tab Rekap.":"Unduhan semua data gagal. Coba lagi."}render()}
+
+/* ---- Gabung data banyak penguji: baca ZIP "Unduh semua data" atau JSON cadangan, tanpa mengubah data di perangkat ini ---- */
+async function zipBaca(file){const td=new TextDecoder(),tail=await file.slice(Math.max(0,file.size-70000)).arrayBuffer(),dv=new DataView(tail);let e=-1;
+for(let i=tail.byteLength-22;i>=0;i--)if(dv.getUint32(i,true)==0x06054b50){e=i;break}
+if(e<0)throw new Error("bukan zip");const n=dv.getUint16(e+10,true),cs=dv.getUint32(e+12,true),co=dv.getUint32(e+16,true);
+const cb=await file.slice(co,co+cs).arrayBuffer(),c=new DataView(cb),out=[];let o=0;
+for(let i=0;i<n;i++){if(c.getUint32(o,true)!=0x02014b50)throw new Error("zip rusak");const m=c.getUint16(o+10,true),sz=c.getUint32(o+20,true),nl=c.getUint16(o+28,true),xl=c.getUint16(o+30,true),kl=c.getUint16(o+32,true),lh=c.getUint32(o+42,true),nm=td.decode(new Uint8Array(cb,o+46,nl));o+=46+nl+xl+kl;
+if(nm.endsWith("/"))continue;
+out.push({name:nm,get:async()=>{const h=new DataView(await file.slice(lh,lh+30).arrayBuffer()),st=lh+30+h.getUint16(26,true)+h.getUint16(28,true),raw=file.slice(st,st+sz);
+if(m==0)return raw;if(m==8&&typeof DecompressionStream!="undefined")return await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();throw new Error("kompresi zip tidak didukung")}})}
+return out}
+const cadangValid=o=>o&&o.format==CAD&&o.data&&o.data.rows&&typeof o.data.rows=="object"&&!Array.isArray(o.data.rows)&&o.data.calon&&typeof o.data.calon=="object"&&!Array.isArray(o.data.calon);
+let gab=null,gabBusy=false;
+async function gabungBaca(files){gabBusy=true;gab=null;msg="Membaca berkas…";render();
+const src=[],galat=[];
+for(const f of files){try{let o,rek=[],pg="";
+if(/\.zip$/i.test(f.name)){const en=await zipBaca(f),cj=en.find(x=>/(^|\/)Cadangan-data\.json$/.test(x.name));if(!cj)throw new Error("tidak ada Cadangan-data.json");o=JSON.parse(await(await cj.get()).text());pg=(f.name.split(" - ")[0]||"").trim();rek=en.filter(x=>x.name.startsWith("Rekaman/")).map(x=>({nama:x.name.split("/").pop(),get:x.get}))}
+else o=JSON.parse(await f.text());
+if(!cadangValid(o))throw new Error("tidak dikenali");
+src.push({berkas:f.name,penguji:(o.data.penguji||pg||"Tanpa nama").trim()||"Tanpa nama",data:o.data,rek})}
+catch(e){galat.push({berkas:f.name,alasan:e&&/tidak ada Cadangan|bukan zip|zip rusak|kompresi/.test(e.message)?e.message:"tidak dikenali sebagai cadangan aplikasi ini"})}}
+const rowsM={},calonM={...calon},recM=new Map();let dup=0;const kk=r=>rkey(r)+"|"+(r.penguji||"").trim().toLowerCase();
+for(const sr of src){for(const[id,r]of Object.entries(sr.data.rows)){if(!r||typeof r.nama!="string"||typeof r.s!="object"){dup++;continue}const ex=Object.values(rowsM).find(x=>x.id==r.id||kk(x)==kk(r));if(ex){dup++;if((r.waktu||"")>(ex.waktu||"")){delete rowsM[ex.id];rowsM[r.id||id]={...r,id:r.id||id}}}else rowsM[r.id||id]={...r,id:r.id||id}}
+for(const[id,c]of Object.entries(sr.data.calon)){if(!c||typeof c.nama!="string")continue;const ada=Object.values(calonM).some(x=>x.id==c.id||same(x,c));if(!ada)calonM[id]=c}
+sr.rek.forEach(x=>{const key=sr.penguji.toLowerCase()+"|"+x.nama;if(recM.has(key))dup++;else recM.set(key,{pg:sr.penguji,nama:x.nama,get:x.get})})}
+gab={src,galat,rows:rowsM,calon:calonM,rek:[...recM.values()],dup};gabBusy=false;
+msg=src.length?"Berkas dibaca. Periksa ringkasan di bawah, lalu unduh hasil gabungan.":"Tidak ada berkas yang bisa dibaca.";render()}
+async function xlsxGabung(){const r0=rows,c0=calon;rows=gab.rows;calon=gab.calon;try{return await xlsxBlob()}finally{rows=r0;calon=c0}}
+const simpanBerkas=async(filename,data)=>{const d=window.claude&&await window.claude.use("downloads");if(d)await d.save({filename,data});else{const u=URL.createObjectURL(data);el("a",{href:u,download:filename}).click();setTimeout(()=>URL.revokeObjectURL(u),8000)}};
+const stempel=()=>{const n=new Date(),p2=x=>String(x).padStart(2,"0");return n.getFullYear()+"-"+p2(n.getMonth()+1)+"-"+p2(n.getDate())+" "+p2(n.getHours())+"."+p2(n.getMinutes())};
+async function gabungUnduh(saja){if(!gab)return;msg="Menyiapkan hasil gabungan…";render();
+try{const aman=t=>(t||"").replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()||"Tanpa nama";
+const x=Object.keys(gab.rows).length?await xlsxGabung():null;
+if(saja){if(!x){msg="Belum ada penilaian untuk digabung.";return render()}await simpanBerkas("Rekap Gabungan - "+stempel()+".xlsx",x);msg="Excel gabungan diunduh.";return render()}
+const files=[{name:"Cadangan-gabungan.json",blob:new Blob([JSON.stringify({format:CAD,versi:1,dibuat:new Date().toISOString(),data:{penguji:"",calon:gab.calon,rows:gab.rows,izin:{}}})],{type:"application/json"})}];
+if(x)files.push({name:"Rekap-gabungan.xlsx",blob:x});
+for(const r of gab.rek)files.push({name:"Rekaman/"+aman(r.pg)+"/"+r.nama,blob:await r.get()});
+const z=await buatZip(files);await simpanBerkas("Gabungan Penguji - "+stempel()+".zip",z);
+msg="Hasil gabungan diunduh: "+Object.keys(gab.rows).length+" penilaian, "+gab.rek.length+" rekaman ("+(z.size/1048576).toFixed(1).replace(".",",")+" MB)."}
+catch(e){console.error(e);msg=e&&e.message=="zip64"?"Data terlalu besar untuk satu ZIP. Gabungkan lebih sedikit berkas sekaligus.":"Hasil gabungan gagal dibuat. Coba lagi."}render()}
+function kartuGabung(){const w=el("div",{className:"card",id:"gabung"},el("h2",{textContent:"Gabung data banyak penguji"}),
+el("p",{className:"m",textContent:"Untuk panitia. Pilih semua berkas hasil \"Unduh semua data (ZIP)\" dari tiap penguji, boleh juga berkas cadangan JSON. Data di perangkat ini tidak diubah, hasil gabungan hanya diunduh sebagai berkas."}),
+el("label",{className:"btnfile"},gabBusy?"Membaca…":"Pilih berkas penguji (ZIP atau JSON)",el("input",{type:"file",multiple:true,accept:".zip,.json,application/zip,application/json",ariaLabel:"Pilih berkas untuk digabung",onchange:e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)gabungBaca(fs)}})));
+if(!gab)return w;
+const pgs=new Set(Object.values(gab.rows).map(r=>(r.penguji||"Tanpa nama").trim()));
+w.append(el("p",{textContent:pgs.size+" penguji, "+Object.keys(gab.rows).length+" penilaian, "+gab.rek.length+" rekaman."+(gab.dup?" "+gab.dup+" duplikat dilewati.":"")}));
+const u=el("ul",{className:"rl"});gab.src.forEach(x=>u.append(el("li",{textContent:x.berkas+": "+x.penguji+", "+Object.keys(x.data.rows).length+" penilaian, "+x.rek.length+" rekaman"})));gab.galat.forEach(x=>u.append(el("li",{className:"w",textContent:x.berkas+": "+x.alasan+". Dilewati."})));w.append(u);
+if(Object.keys(gab.rows).length||gab.rek.length)w.append(el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh hasil gabungan (ZIP)",onclick:()=>gabungUnduh(false)}),el("button",{textContent:"Unduh Excel gabungan saja",onclick:()=>gabungUnduh(true)}),el("button",{textContent:"Bersihkan",onclick:()=>{gab=null;msg="";render()}})));
+return w}
 function kartuCadangan(){return el("div",{className:"card"},el("h2",{textContent:"Cadangan data"}),
 el("p",{className:"m",textContent:"Nilai dan daftar calon hanya ada di perangkat ini. Unduh cadangan sebelum ujian selesai dan simpan di tempat aman. Rekaman suara tidak ikut cadangan."}),
 el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh cadangan",onclick:cadangUnduh}),
@@ -252,7 +301,7 @@ el("div",{className:"rdr",innerHTML:radarSvg("quran",r)}),B("quran","Al-Qur'an")
 el("table",{className:"ct id"},el("tbody",{},row("Soal tajwid benar (tidak dinilai)",r.tajwid),row("Hijaiyah dan harakat dasar",r.dasar),row("SPP, rencana pembayaran",r.spp),row("Kesanggupan SPP tgl 1 sampai 10",r.sppTgl),row("Pertanyaan dari wali",r.tanya),row("Perlu ditindaklanjuti tim",[r.flag1?"Anak menolak mondok":"",r.flag2?"Cara mengatasi masalah merugikan diri / orang lain":""].filter(Boolean).join(", ")||"Tidak"),row("Rekomendasi dan alasan",r.rek))),
 el("div",{className:"ttd"},el("div",{},"Penguji",el("br"),el("br"),el("br"),r.penguji||"")));
 try{window.print()}catch{}}
-function setting(){const c=el("div");c.append(kartuCadangan(),kartuPasang()||"");
+function setting(){const c=el("div");c.append(kartuCadangan(),kartuGabung(),kartuPasang()||"");
 c.append(el("div",{className:"card"},el("label",{textContent:"Nama penguji (di perangkat ini)"}),el("input",{ariaLabel:"Nama penguji di perangkat ini",value:ls.get("penguji")||"",oninput:e=>{const before=ls.get("penguji")||"";ls.set("penguji",e.target.value);if(!cur.penguji||cur.penguji==before){cur.penguji=e.target.value;ls.set("draft",cur)}}}),el("div",{className:"m",textContent:"Otomatis terisi setiap aplikasi dibuka."})));
 if(db&&!calonReady){c.append(el("p",{className:"m",textContent:"Memuat daftar calon…"}));return c}
 const t=el("table",{className:"rk rs"},el("thead",{},el("tr",{},...["No","Nama calon santri","No. pendaftaran","Jenjang","Penilaian","Aksi"].map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");
