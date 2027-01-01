@@ -295,17 +295,24 @@ el("label",{className:"btnfile"},"Pulihkan dari cadangan",el("input",{type:"file
 el("p",{className:"m",textContent:"Memulihkan hanya menambah data yang belum ada, tidak menimpa yang sudah ada."}))}
 
 /* ---- Cetak satu lembar per penilaian (pakai Cetak browser, bisa Simpan sebagai PDF) ---- */
-function cetak(r){let z=document.getElementById("cetak");if(!z){z=el("div",{id:"cetak"});document.body.append(z)}z.textContent="";
-const e=endv(r),row=(a,b)=>el("tr",{},el("th",{scope:"row",textContent:a}),el("td",{textContent:b||"–"}));
-const B=(g,jd)=>{const t=el("table",{className:"ct"},el("thead",{},el("tr",{},...["Butir","Bobot","Skor","Catatan"].map(x=>el("th",{textContent:x})))));const tb=el("tbody");
-Q[g].forEach((q,i)=>tb.append(el("tr",{},el("td",{textContent:q[0]}),el("td",{textContent:g=="wali"?"–":q[1]}),el("td",{textContent:r.s[g+i]||"–"}),el("td",{textContent:(r.n||{})[g+i]||""}))));t.append(tb);
-const x=score(r,g);return el("section",{},el("h3",{textContent:jd+(g=="wali"?" (tidak masuk nilai akhir)":"")+" · nilai "+f(x.v)}),t)};
-z.append(el("header",{className:"ch"},el("img",{src:"img/psb-logo.webp",alt:"",width:"120"}),el("div",{},el("h1",{textContent:"Lembar Penilaian Wawancara"}),el("div",{textContent:"Penerimaan Santri Baru 2027/2028"}))),
-el("table",{className:"ct id"},el("tbody",{},row("Calon santri",r.nama),row("No. pendaftaran",r.noreg),row("Jenjang",r.jenjang),row("Penguji",r.penguji),row("Tanggal dan jam uji",tgl(r)+" "+jam(r)))),
-el("div",{className:"cn"},el("div",{},el("span",{textContent:"Nilai akhir"}),el("b",{textContent:e==null?"Belum lengkap":f(e)})),el("div",{textContent:e==null?"Butir belum lengkap dinilai":"Tafsir: "+tafsir(e)}),el("div",{className:"m",textContent:"Al-Qur'an "+f(score(r,"quran").v)+" (40%) · Akademik "+f(ak(r))+" (30%) · Santri "+f(score(r,"santri").v)+" (30%)"})),
-el("div",{className:"rdr",innerHTML:radarSvg("quran",r)}),B("quran","Al-Qur'an"),B("santri","Wawancara santri"),B("wali","Wawancara wali"),
-el("table",{className:"ct id"},el("tbody",{},row("Soal tajwid benar (tidak dinilai)",r.tajwid),row("Hijaiyah dan harakat dasar",r.dasar),row("SPP, rencana pembayaran",r.spp),row("Kesanggupan SPP tgl 1 sampai 10",r.sppTgl),row("Pertanyaan dari wali",r.tanya),row("Perlu ditindaklanjuti tim",[r.flag1?"Anak menolak mondok":"",r.flag2?"Cara mengatasi masalah merugikan diri / orang lain":""].filter(Boolean).join(", ")||"Tidak"),row("Rekomendasi dan alasan",r.rek))),
+function cetak(r){let z=document.getElementById("cetak");if(!z){z=el("div",{id:"cetak"});document.body.append(z)}z.textContent="";z.style.zoom="";
+const e=endv(r),kv=(a,b,c)=>el("div",{className:"kv"+(c?" "+c:"")},el("span",{textContent:a}),el("b",{textContent:b||"–"})),
+B=(g,jd)=>{const t=el("table",{className:"ct"},el("thead",{},el("tr",{},...["Butir","Bobot","Skor","Catatan"].map(x=>el("th",{textContent:x})))));const tb=el("tbody");
+Q[g].forEach((q,i)=>tb.append(el("tr",{},el("td",{textContent:q[0]}),el("td",{className:"c",textContent:g=="wali"?"–":q[1]}),el("td",{className:"c",textContent:r.s[g+i]||"–"}),el("td",{className:"nt",textContent:(r.n||{})[g+i]||""}))));t.append(tb);
+const x=score(r,g);return el("section",{},el("h3",{},el("span",{textContent:jd+(g=="wali"?" (tidak masuk nilai akhir)":"")}),el("b",{textContent:"nilai "+f(x.v)})),t)},
+tl=[r.flag1?"Anak menolak mondok":"",r.flag2?"Cara mengatasi masalah merugikan diri / orang lain":""].filter(Boolean).join(", ")||"Tidak";
+z.append(el("header",{className:"ch"},el("img",{src:"img/psb-logo.webp",alt:"",width:"96"}),el("div",{className:"jd"},el("h1",{textContent:"Lembar Penilaian Wawancara"}),el("div",{textContent:"Penerimaan Santri Baru 2027/2028 · Pesantren Modern Al-Falah Abu Lam U"})),
+el("div",{className:"nk"},el("span",{textContent:"Nilai akhir"}),el("b",{textContent:e==null?"Belum lengkap":f(e)}),el("small",{textContent:e==null?"Butir belum lengkap dinilai":tafsir(e)}))),
+el("div",{className:"idg"},kv("Calon santri",r.nama,"dua"),kv("No. pendaftaran",r.noreg),kv("Jenjang",r.jenjang),kv("Penguji",r.penguji,"dua"),kv("Tanggal dan jam uji",tgl(r)+" "+jam(r))),
+el("div",{className:"g2 atas"},el("div",{className:"rad"},el("div",{className:"rdr",innerHTML:radarSvg("quran",r).replace("-62 0 384 240","-105 0 470 240")}),el("div",{className:"bb",textContent:"Al-Qur'an "+f(score(r,"quran").v)+" (40%) · Akademik "+f(ak(r))+" (30%) · Santri "+f(score(r,"santri").v)+" (30%)"})),B("quran","Al-Qur'an")),
+B("santri","Wawancara santri"),
+el("div",{className:"g2"},B("wali","Wawancara wali"),el("section",{},el("h3",{},el("span",{textContent:"Penempatan dan SPP"})),el("div",{className:"kvs"},kv("Soal tajwid benar (tidak dinilai)",r.tajwid),kv("Hijaiyah dan harakat dasar",r.dasar),kv("SPP, rencana pembayaran",r.spp),kv("Kesanggupan SPP tgl 1 sampai 10",r.sppTgl)))),
+el("div",{className:"g2 bwh"},el("section",{},el("h3",{},el("span",{textContent:"Perlu ditindaklanjuti tim"})),el("div",{className:"bx",textContent:tl}),el("h3",{},el("span",{textContent:"Pertanyaan dari wali"})),el("div",{className:"bx",textContent:r.tanya||"–"})),
+el("section",{},el("h3",{},el("span",{textContent:"Rekomendasi dan alasan"})),el("div",{className:"bx tall",textContent:r.rek||"–"}))),
 el("div",{className:"ttd"},el("div",{},"Penguji",el("br"),el("br"),el("br"),r.penguji||"")));
+/* muat satu lembar A4: coba skala 100% turun bertahap sampai tinggi isi muat (lebar tata letak ikut melebar saat dikecilkan) */
+const sv=z.style.cssText,maks=273*96/25.4-4;let zm=1;for(;zm>=.55;zm=Math.round((zm-.05)*100)/100){z.style.cssText="display:block;position:absolute;left:-9999px;top:0;width:"+(186/zm)+"mm;font:9.5px/1.3 system-ui,sans-serif";if(z.scrollHeight*zm<=maks)break}
+z.style.cssText=sv;if(zm<1)z.style.zoom=String(Math.max(.55,zm));
 try{window.print()}catch{}}
 function setting(){const c=el("div");c.append(kartuCadangan(),kartuGabung(),kartuPasang()||"");
 c.append(el("div",{className:"card"},el("label",{textContent:"Nama penguji (di perangkat ini)"}),el("input",{ariaLabel:"Nama penguji di perangkat ini",value:ls.get("penguji")||"",oninput:e=>{const before=ls.get("penguji")||"";ls.set("penguji",e.target.value);if(!cur.penguji||cur.penguji==before){cur.penguji=e.target.value;ls.set("draft",cur)}}}),el("div",{className:"m",textContent:"Otomatis terisi setiap aplikasi dibuka."})));

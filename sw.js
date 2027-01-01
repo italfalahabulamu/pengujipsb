@@ -1,6 +1,6 @@
 /* Service worker: simpan file aplikasi agar bisa dibuka tanpa sinyal.
    Naikkan VERSI setiap kali file aplikasi berubah. */
-const VERSI = "psb-wawancara-v15";
+const VERSI = "psb-wawancara-v16";
 const FILE = ["./", "index.html", "css/style.css", "js/app.js", "vendor/exceljs.min.js",
   "img/psb-logo.webp", "img/psb-logo.png", "img/icon-192.png", "img/icon-512.png",
   "img/icon-maskable-512.png", "img/apple-touch-icon.png", "manifest.webmanifest"];
