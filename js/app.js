@@ -363,7 +363,7 @@ const IK={jeda:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tru
 const ikb=(ik,cls,label,fn)=>el("button",{type:"button",className:"ib "+cls,innerHTML:ik,ariaLabel:label,title:label,onclick:fn});
 function rekamBuang(){if(rec.state=="idle")return;if(!rec.konfirmBuang){rec.konfirmBuang=true;msg="Ketuk tombol tempat sampah sekali lagi untuk membuang rekaman ini.";return render()}rec.discard=true;rekamStop()}
 function rbar(){
-if(rec.state=="idle"&&!cur.nama)return null;
+if(rec.state=="idle"&&!cur.nama)return el("div",{className:"rbar"},el("span",{className:"m izin",textContent:"Pilih calon di tab Data dulu, lalu centang izin wali untuk mulai merekam."}),el("button",{type:"button",className:"pill rmulai",disabled:true,ariaLabel:"Mulai merekam (pilih calon dulu)"},el("span",{innerHTML:IK.mic}),el("span",{textContent:"Rekam"})));
 if(rec.state=="idle"){const k=rkey(cur),ok=!!izinGet(k);
 return el("div",{className:"rbar"},el("label",{className:"izin"},el("input",{type:"checkbox",checked:ok,onchange:e=>{izinSet(k,e.target.checked);render()}}),el("span",{textContent:"Wali mengizinkan wawancara direkam"})),
 el("button",{type:"button",className:"pill rmulai",disabled:!ok,ariaLabel:"Mulai merekam wawancara "+cur.nama,onclick:rekamMulai},el("span",{innerHTML:IK.mic}),el("span",{textContent:"Rekam"})))}
