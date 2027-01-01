@@ -82,3 +82,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .brand h1{margin:0;font-size:18px;line-height:1.25}.brand .m{margin-top:2px}
 body::before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--a) 50%,var(--gb) 50%)}
 @media(min-width:760px){.logo{height:76px}.brand h1{font-size:21px}}
+
+/* Hasil disederhanakan */
+.hero{padding:14px}.hero .big{font-size:48px}.hero .tf{font-size:16px;margin-bottom:8px}.hero .tag2{margin-bottom:6px}
+.rr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--l)}.rr b{font-size:18px;font-variant-numeric:tabular-nums}
+.miss .s{margin:0}.miss .s+.s{margin-top:8px}.hs .card{margin:10px 0}.ck{min-height:48px;margin:8px 0}
