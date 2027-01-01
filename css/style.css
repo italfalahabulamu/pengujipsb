@@ -13,3 +13,19 @@ details{font-size:13px;color:var(--m)}footer{position:fixed;bottom:0;left:0;righ
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:6px 3px;text-align:left}.w{color:var(--w);font-size:13px;font-weight:600}
 .tb{overflow-x:auto}.tb table input,.tb table select{min-width:70px;padding:6px}.tb td:nth-child(2) input{min-width:130px}.tb button{padding:6px 10px;margin-top:4px}
 button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+
+/* Poles tampilan */
+main{padding-bottom:120px}h1{font-size:19px;line-height:1.25;margin:4px 0 2px}
+.hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.chip{background:var(--a);color:var(--at);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+nav{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;z-index:5;border-bottom:1px solid var(--l);margin:0 -14px;padding:8px 14px}nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;min-height:44px;padding:8px 14px;scroll-snap-align:start}
+.card{padding:14px;border-radius:14px}.jd{display:block;font-size:17px;line-height:1.3}.qs{font-size:17px;line-height:1.4;margin:6px 0 2px}
+.s{gap:8px;margin:12px 0}.s button{min-height:48px;font-size:20px;font-weight:600}
+.rb{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.4;color:var(--t);margin:5px 0}
+.rb b{flex:0 0 22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--at)}
+.r5 b{background:var(--a)}.r3 b{background:#a16207}.r1 b{background:var(--w)}
+.card input[placeholder^="Bukti"]{min-height:44px}
+footer{box-shadow:0 -6px 16px rgba(0,0,0,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+footer button{min-height:46px}footer button.p{flex:1 1 140px;max-width:260px;font-size:17px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media(min-width:760px){main{padding-top:24px}nav{margin:0}}
