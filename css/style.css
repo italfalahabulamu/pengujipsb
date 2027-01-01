@@ -134,7 +134,7 @@ body::before{content:"";display:block;height:5px;background:linear-gradient(90de
 @media print{#cetak .rdr{max-width:280px;margin:0 auto;color:#444}#cetak .rdr text{fill:#000}}
 
 /* Catatan cepat, ringkasan */
-.qn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.qn button{min-height:36px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid var(--l);background:var(--c);color:var(--t);cursor:pointer}
+.qn{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.qn button{min-height:32px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--l);background:var(--c);color:var(--t);cursor:pointer}
 .qn button.on{background:var(--a);color:var(--at);border-color:var(--a)}
 .rsm p{margin:6px 0}.rsm ul{margin:4px 0 10px;padding-left:18px}.rsm li{margin:3px 0}.rsm .rs-tl b{color:var(--w)}
