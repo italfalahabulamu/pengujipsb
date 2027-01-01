@@ -1,6 +1,6 @@
 /* Service worker: simpan file aplikasi agar bisa dibuka tanpa sinyal.
    Naikkan VERSI setiap kali file aplikasi berubah. */
-const VERSI = "psb-wawancara-v9";
+const VERSI = "psb-wawancara-v10";
 const FILE = ["./", "index.html", "css/style.css", "js/app.js", "vendor/exceljs.min.js",
   "img/psb-logo.webp", "img/icon-192.png", "img/icon-512.png", "manifest.webmanifest"];
 self.addEventListener("install", e => {
