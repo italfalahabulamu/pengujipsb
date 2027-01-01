@@ -129,7 +129,18 @@ tb.append(el("tr",{className:aktif?"aktif":""},el("td",{textContent:i+1}),el("th
 el("td",{},el("button",{className:aktif?"p":"",textContent:aktif?"Dipilih":ini?"Buka":"Nilai",ariaLabel:(ini?"Buka penilaian ":"Nilai ")+c.nama,onclick:()=>pilihCalon(c.id)}))))});
 if(!V.length)tb.append(el("tr",{},el("td",{colSpan:6,className:"m",textContent:"Tidak ada calon yang cocok."})));
 t.append(tb);w.append(box,el("div",{className:"tb rkw",style:"margin-top:8px"},t));return w}
-function setting(){const c=el("div");
+
+/* ---- PWA: daftar service worker + tombol pasang ---- */
+let pasang=null;const iosSafari=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+const terpasang=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();pasang=e;if(tab==6)render()});
+addEventListener("appinstalled",()=>{pasang=null;msg="Aplikasi terpasang.";render()});
+if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"||location.hostname=="127.0.0.1"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+function kartuPasang(){if(terpasang())return null;
+const b=pasang?el("button",{className:"p",textContent:"Pasang aplikasi",onclick:async()=>{pasang.prompt();try{await pasang.userChoice}catch{}pasang=null;render()}}):null;
+const t=pasang?"Pasang di layar utama supaya terbuka seperti aplikasi dan tetap jalan tanpa sinyal.":iosSafari?"Di iPhone atau iPad: ketuk tombol Bagikan di Safari, pilih Tambahkan ke Layar Utama.":"Di Chrome Android: buka menu titik tiga, pilih Instal aplikasi atau Tambahkan ke layar utama. Perlu dibuka lewat alamat HTTPS.";
+return el("div",{className:"card"},el("h2",{textContent:"Pasang aplikasi"}),el("p",{className:"m",textContent:t}),b)}
+function setting(){const c=el("div");c.append(kartuPasang()||"");
 c.append(el("div",{className:"card"},el("label",{textContent:"Nama penguji (di perangkat ini)"}),el("input",{ariaLabel:"Nama penguji di perangkat ini",value:ls.get("penguji")||"",oninput:e=>{const before=ls.get("penguji")||"";ls.set("penguji",e.target.value);if(!cur.penguji||cur.penguji==before){cur.penguji=e.target.value;ls.set("draft",cur)}}}),el("div",{className:"m",textContent:"Otomatis terisi setiap aplikasi dibuka."})));
 if(db&&!calonReady){c.append(el("p",{className:"m",textContent:"Memuat daftar calon…"}));return c}
 const t=el("table",{className:"rk rs"},el("thead",{},el("tr",{},...["No","Nama calon santri","No. pendaftaran","Jenjang","Penilaian","Aksi"].map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");

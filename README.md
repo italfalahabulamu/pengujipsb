@@ -30,3 +30,18 @@ dengan backend yang memiliki login dan aturan akses.
 
 ## Privasi
 Jangan memasukkan data santri, berkas rekap, atau kata sandi ke repositori ini.
+
+## Dipasang sebagai aplikasi (PWA) dan dijalankan lewat GitHub Pages
+
+Aplikasi ini PWA: bisa dipasang di layar utama ponsel dan dibuka tanpa sinyal setelah sekali dibuka.
+Perekam suara hanya jalan lewat alamat HTTPS, jadi gunakan GitHub Pages.
+
+1. Di GitHub buka repositori, Settings, Pages.
+2. Source: Deploy from a branch. Branch: `main`, folder `/ (root)`. Simpan.
+3. Tunggu satu sampai dua menit. Alamatnya `https://italfalahabulamu.github.io/pengujipsb/`.
+4. Penguji membuka alamat itu di Chrome (Android) atau Safari (iPhone), lalu buka tab Setting dan ikuti kartu "Pasang aplikasi".
+5. Buka sekali dengan sinyal supaya semua file tersimpan. Setelah itu bisa dipakai offline.
+
+Setiap kali file aplikasi diubah, naikkan angka `VERSI` di `sw.js` (misalnya `psb-wawancara-v2`) agar perangkat penguji mengambil versi baru.
+
+Data nilai dan rekaman tetap hanya di perangkat masing-masing penguji. Jangan unggah rekaman ke repositori.
