@@ -199,3 +199,4 @@ details.bantu p,details.bantu li{font-size:14px;line-height:1.45;margin:4px 0}de
 /* Rekap: cari, saring, urut */
 .bar.fl{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 6px}.bar.fl input,.bar.fl select{min-height:44px}
 @media(min-width:760px){.bar.fl{grid-template-columns:minmax(200px,2fr) 1fr 1.2fr 1.2fr}}
+.chip.off{background:#a16207;color:#fff}

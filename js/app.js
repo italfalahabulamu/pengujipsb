@@ -20,7 +20,8 @@ const blank=(p=ls.get("penguji")||"")=>({id:"p"+Date.now().toString(36)+Math.ran
 let cur=ls.get("draft")||blank(),tab=0,db=null,rows=ls.get("rows")||{},msg="",ready=false,dirty=false;
 const stable=o=>JSON.stringify(o,(k,v)=>k=="waktu"?undefined:v&&typeof v=="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 const content=d=>Object.values(d.s).some(Boolean)||Object.values(d.n).some(Boolean)||!!(d.tajwid||d.dasar||d.spp||d.sppTgl||d.tanya||d.flag1||d.flag2||d.akademik||d.rek);
-const draft=()=>{dirty=true;ls.set("draft",cur)};
+let penuh=false;
+const draft=()=>{dirty=true;const ok=ls.set("draft",cur);if(!ok&&!penuh){penuh=true;msg="Penyimpanan perangkat penuh atau diblokir. Isian belum tersimpan otomatis. Segera tekan Simpan dan unduh cadangan.";const n=document.querySelector("#ft span");if(n)n.textContent=msg}else if(ok)penuh=false};
 function score(d,g){let a=0,w=0,n=0;Q[g].forEach((q,i)=>{const s=d.s[g+i];if(s){a+=s*20*q[1];w+=q[1];n++}});return{v:w?a/w:null,n,all:Q[g].length}}
 const f=v=>v==null?"–":(Math.round(v*10)/10).toString().replace(".",",");
 const tafsir=x=>{const v=x==null?null:Math.round(x*10)/10;return v==null?"":v>=90?"sangat baik":v>=70?"baik":v>=50?"cukup":v>=30?"kurang":"sangat kurang"};
@@ -197,8 +198,18 @@ t.append(tb);const sdh=L.filter(c=>sudahNilai(c,cur.penguji)).length;w.append(el
 let pasang=null;const iosSafari=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 const terpasang=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();pasang=e;if(tab==6)render()});
+addEventListener("online",()=>render());addEventListener("offline",()=>render());
 addEventListener("appinstalled",()=>{pasang=null;msg="Aplikasi terpasang.";render()});
 if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"||location.hostname=="127.0.0.1"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+function kartuTentang(){const v=el("span",{textContent:"memeriksa…"}),o=el("span",{textContent:"memeriksa…"}),k=el("span",{textContent:"memeriksa…"}),pm=el("span",{textContent:"memeriksa…"});
+const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0).replace(".",",")+" MB";
+(async()=>{try{const ks=(await caches.keys()).filter(x=>x.startsWith("psb-wawancara-"));v.textContent=ks.length?[...ks].sort().pop():"belum ada (buka lewat HTTPS)";
+const ready=!!ks.length&&!!(navigator.serviceWorker&&navigator.serviceWorker.controller);o.textContent=ready?"ya":(ks.length?"ya, setelah aplikasi dibuka ulang":"belum")}catch{v.textContent="tidak tersedia";o.textContent="belum"}
+try{const e=await navigator.storage.estimate();k.textContent=mb(e.usage||0)+" dari sekitar "+mb(e.quota||0)}catch{k.textContent="tidak diketahui"}
+try{pm.textContent=(await navigator.storage.persisted())?"ya":"belum (browser bisa menghapus bila ruang habis)"}catch{pm.textContent="tidak diketahui"}})();
+const br=(l,x)=>el("div",{className:"rr"},el("span",{textContent:l}),x);
+return el("div",{className:"card"},el("h2",{textContent:"Tentang aplikasi"}),br("Versi aplikasi (cache)",v),br("Siap dipakai tanpa sinyal",o),br("Penyimpanan terpakai",k),br("Penyimpanan permanen",pm),
+el("p",{className:"m",textContent:"Bila penguji melaporkan tampilan lama, cocokkan versi di sini dengan versi terbaru di sw.js."}))}
 function kartuPasang(){if(terpasang())return null;
 const b=pasang?el("button",{className:"p",textContent:"Pasang aplikasi",onclick:async()=>{pasang.prompt();try{await pasang.userChoice}catch{}pasang=null;render()}}):null;
 const t=pasang?"Pasang di layar utama supaya terbuka seperti aplikasi dan tetap jalan tanpa sinyal.":iosSafari?"Di iPhone atau iPad: ketuk tombol Bagikan di Safari, pilih Tambahkan ke Layar Utama.":"Di Chrome Android: buka menu titik tiga, pilih Instal aplikasi atau Tambahkan ke layar utama. Perlu dibuka lewat alamat HTTPS.";
@@ -324,7 +335,7 @@ el("div",{className:"ttd"},el("div",{},"Penguji",el("br"),el("br"),el("br"),el("
 const sv=z.style.cssText,maks=273*96/25.4-4,lm=z.firstChild;let zm=1;for(;zm>=.55;zm=Math.round((zm-.05)*100)/100){z.style.cssText="display:block;position:absolute;left:-9999px;top:0;width:"+(186/zm)+"mm;font:9.5px/1.35 system-ui,sans-serif";lm.style.minHeight="0";if(z.scrollHeight*zm<=maks)break}
 z.style.cssText=sv;if(zm<1)z.style.zoom=String(Math.max(.55,zm));lm.style.minHeight=(273/Math.max(.55,zm))+"mm";
 try{window.print()}catch{}}
-function setting(){const c=el("div");c.append(kartuCadangan(),kartuGabung(),kartuPasang()||"");
+function setting(){const c=el("div");c.append(kartuCadangan(),kartuGabung(),kartuPasang()||"",kartuTentang());
 c.append(el("div",{className:"card"},el("label",{textContent:"Nama penguji (di perangkat ini)"}),el("input",{ariaLabel:"Nama penguji di perangkat ini",value:ls.get("penguji")||"",oninput:e=>{const before=ls.get("penguji")||"";ls.set("penguji",e.target.value);if(!cur.penguji||cur.penguji==before){cur.penguji=e.target.value;ls.set("draft",cur)}}}),el("div",{className:"m",textContent:"Otomatis terisi setiap aplikasi dibuka."})));
 if(db&&!calonReady){c.append(el("p",{className:"m",textContent:"Memuat daftar calon…"}));return c}
 const t=el("table",{className:"rk rs"},el("thead",{},el("tr",{},...["No","Nama calon santri","No. pendaftaran","Jenjang","Penilaian","Aksi"].map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");
@@ -407,7 +418,7 @@ el("td",{className:"nm",textContent:r.durasi?mmss(r.durasi):"–"}),el("td",{cla
 el("td",{className:"ak"},el("button",{textContent:"Unduh",disabled:!r.blob,onclick:()=>unduhRek(r)}),el("button",{textContent:"Hapus",onclick:()=>{delRek=r.id;render()}}))))});
 t.append(tb);c.append(el("div",{className:"tb rkw card"},t));return c}
 function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";
-a.append(el("div",{className:"brand"},el("img",{className:"logo",src:"img/psb-logo.webp",alt:"PSB, Penerimaan Santri Baru, Pesantren Modern Al-Falah Abu Lam U",width:"140",height:"72"}),el("div",{},el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Penguji",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null))),
+a.append(el("div",{className:"brand"},el("img",{className:"logo",src:"img/psb-logo.webp",alt:"PSB, Penerimaan Santri Baru, Pesantren Modern Al-Falah Abu Lam U",width:"140",height:"72"}),el("div",{},el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Penguji",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null,navigator.onLine===false?el("span",{className:"chip off",textContent:"Offline"}):null))),
 el("div",{className:"stick"},el("div",{className:"navrow"},el("nav",{ariaLabel:"Menu utama"},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",ariaCurrent:i==tab?"page":null,onclick:()=>{tab=i;render();scrollTo(0,0)}}))),rbar())));
 if(tab==0)a.append(el("div",{className:"card"},pick(),field("Nama calon santri","nama"),field("Nomor pendaftaran","noreg"),choose("Jenjang","jenjang",["SMP","SMA"]),field("Nama penguji","penguji")),
 el("p",{className:"m",textContent:"Jika ragu, pilih skor lebih rendah dan catat. Butir yang tidak diuji biarkan kosong. Nilai mandiri sebelum berdiskusi; jangan memberi label psikologis."}),labelPsi());
