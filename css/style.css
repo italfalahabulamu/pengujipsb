@@ -1,7 +1,7 @@
 :root{--bg:#f3f8fa;--c:#fff;--t:#10242b;--m:#4d6670;--l:#d3e2e8;--a:#016e8d;--at:#fff;--g:#3f7f1f;--gb:#5dab33;--w:#9a3412}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1a1f;--c:#15252c;--t:#e6f1f4;--m:#9bb3bc;--l:#2b4550;--a:#5cc3e0;--at:#06222b;--g:#8fd45f;--gb:#6cbb42;--w:#fdba74}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:14px 14px 90px}h1{font-size:20px;margin:6px 0}h2{font-size:16px;margin:22px 0 8px}
+main{max-width:1000px;margin:auto;padding:14px 14px 90px}h1{font-size:20px;margin:6px 0}h2{font-size:16px;margin:22px 0 8px}
 .card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;margin:10px 0}
 .m{color:var(--m);font-size:13px}label{display:block;font-size:13px;color:var(--m);margin:8px 0 3px}
 input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
@@ -144,7 +144,7 @@ details.bantu summary{cursor:pointer;min-height:36px;display:flex;align-items:ce
 details.bantu p,details.bantu li{font-size:14px;line-height:1.45;margin:4px 0}details.bantu ul{margin:4px 0 8px;padding-left:18px}
 
 /* Rekap boleh lebih lebar dari kolom utama tanpa menggeser judul dan tab */
-@media(min-width:800px){.rekap-wide{width:min(1240px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}}
+
 /* Deretan tombol aksi: rata kiri, tinggi dan font sama */
 .bar.aksi{justify-content:flex-start;flex-wrap:wrap;margin:14px 0 8px}
 .bar.aksi>button,.bar.aksi>.btnfile{height:44px;min-height:44px;padding:0 16px;box-sizing:border-box;font:inherit;line-height:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
@@ -156,3 +156,14 @@ details.bantu p,details.bantu li{font-size:14px;line-height:1.45;margin:4px 0}de
 .rkm audio{max-width:170px}.rkm .rk{min-width:820px}
 @media(min-width:800px){.rsm table.rk{width:auto;min-width:520px}.rk.cl{min-width:0}.rk.cl td,.rk.cl th{white-space:normal}}
 .rsm table.rk{min-width:0}
+
+@media(min-width:900px){
+.stick .navrow{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--l);padding-bottom:0}
+.stick .navrow nav{flex:1 1 auto;min-width:0;border:0;margin:0;padding:8px 0}
+.stick .navrow .rbar{flex:0 0 auto;flex-wrap:nowrap;margin:0;gap:10px}
+.stick .navrow .rbar .izin{flex:0 1 auto;max-width:190px;font-size:12px;line-height:1.25;min-height:0}
+.stick .navrow .rbar.rec{flex-direction:row;align-items:center}
+.stick .navrow .rbar .pilbar{margin:0}
+.stick .navrow .rcap{font-size:12px;gap:6px;max-width:130px}
+.stick .navrow .rcap .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+}

@@ -389,7 +389,7 @@ el("td",{className:"ak"},el("button",{textContent:"Unduh",disabled:!r.blob,oncli
 t.append(tb);c.append(el("div",{className:"tb rkw card"},t));return c}
 function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";
 a.append(el("div",{className:"brand"},el("img",{className:"logo",src:"img/psb-logo.webp",alt:"PSB, Penerimaan Santri Baru, Pesantren Modern Al-Falah Abu Lam U",width:"140",height:"72"}),el("div",{},el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Penguji",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null))),
-el("div",{className:"stick"},el("nav",{},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",onclick:()=>{tab=i;render();scrollTo(0,0)}}))),rbar()));
+el("div",{className:"stick"},el("div",{className:"navrow"},el("nav",{},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",onclick:()=>{tab=i;render();scrollTo(0,0)}}))),rbar())));
 if(tab==0)a.append(el("div",{className:"card"},pick(),field("Nama calon santri","nama"),field("Nomor pendaftaran","noreg"),choose("Jenjang","jenjang",["SMP","SMA"]),field("Nama penguji","penguji")),
 el("p",{className:"m",textContent:"Jika ragu, pilih skor lebih rendah dan catat. Butir yang tidak diuji biarkan kosong. Nilai mandiri sebelum berdiskusi; jangan memberi label psikologis."}),labelPsi());
 else if(K[tab]){const g=K[tab];if(g=="santri")a.append(el("p",{className:"m",textContent:"Awali obrolan hangat 2–3 menit (tidak dinilai). Bacakan pertanyaan sama persis dan berurutan."}),labelPsi());if(g=="wali")a.append(labelPsi());
