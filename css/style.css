@@ -28,7 +28,7 @@ nav button{flex:0 0 auto;min-height:44px;padding:8px 14px;scroll-snap-align:star
 footer{box-shadow:0 -6px 16px rgba(0,0,0,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 footer button{min-height:46px}footer button.p{flex:1 1 140px;max-width:260px;font-size:17px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-@media(min-width:760px){main{padding-top:24px}nav{margin:0;padding:8px 0}}main.lebar{max-width:1240px}
+@media(min-width:760px){main{padding-top:24px}nav{margin:0;padding:8px 0}}
 
 .seg button{min-height:48px;font-size:18px}
 
@@ -142,3 +142,17 @@ body::before{content:"";display:block;height:5px;background:linear-gradient(90de
 details.bantu{margin:-4px 0 14px;border:1px dashed var(--l);border-radius:10px;padding:2px 12px;background:transparent}
 details.bantu summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--a);font-weight:600;font-size:14px}
 details.bantu p,details.bantu li{font-size:14px;line-height:1.45;margin:4px 0}details.bantu ul{margin:4px 0 8px;padding-left:18px}
+
+/* Rekap boleh lebih lebar dari kolom utama tanpa menggeser judul dan tab */
+@media(min-width:800px){.rekap-wide{width:min(1240px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}}
+/* Deretan tombol aksi: rata kiri, tinggi dan font sama */
+.bar.aksi{justify-content:flex-start;flex-wrap:wrap;margin:14px 0 8px}
+.bar.aksi>button,.bar.aksi>.btnfile{height:44px;min-height:44px;padding:0 16px;box-sizing:border-box;font:inherit;line-height:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.bar.aksi>button.p{font-weight:700}
+.bar.aksi>.btnfile{margin:0}
+
+@media(min-width:800px){.rk th,.rk td{padding-left:8px;padding-right:8px}}
+.rk .ak{white-space:nowrap}.rk .ak button{margin-right:4px}
+.rkm audio{max-width:170px}.rkm .rk{min-width:820px}
+@media(min-width:800px){.rsm table.rk{width:auto;min-width:520px}.rk.cl{min-width:0}.rk.cl td,.rk.cl th{white-space:normal}}
+.rsm table.rk{min-width:0}

@@ -102,7 +102,7 @@ const dl=(cls,jd,arr,fn,kosong)=>c.append(el("div",{className:cls},el("b",{textC
 dl("rs-tl","Perlu ditindaklanjuti tim",R.tl,x=>x.nama+" — "+x.alasan.join(", ")+(x.rek?". Rekomendasi: "+x.rek:""),"Tidak ada.");
 dl("rs-spp","SPP perlu dibicarakan",R.spp,x=>x.nama+" — "+x.jawab,"Tidak ada.");
 dl("rs-q","Pertanyaan dari wali",R.tanya,x=>x.nama+": "+x.teks,"Belum ada pertanyaan.");return c}
-function recap(){const c=el("div");if(ready&&Object.keys(rows).length)c.append(ringkasanCard());
+function recap(){const c=el("div",{className:"rekap-wide"});if(ready&&Object.keys(rows).length)c.append(ringkasanCard());
 if(!ready)c.append(el("p",{className:"m",textContent:"Memuat data…"}));
 else if(!Object.keys(rows).length)c.append(el("p",{className:"m",textContent:"Belum ada penilaian tersimpan."}));
 else{const list=Object.values(rows).sort((x,y)=>(y.waktu||"").localeCompare(x.waktu||"")),H=["No","Calon santri","Penguji","Tanggal uji","Jam","Qur'an","Santri","Wali","Akademik","Nilai akhir","Rekaman","Catatan","Aksi"];
@@ -114,7 +114,7 @@ el("td",{className:"nm",textContent:f(score(r,"quran").v)}),el("td",{className:"
 el("td",{className:"rekc"},jmlRek(r)?el("span",{className:"ok",textContent:"Ada"+(jmlRek(r)>1?" ("+jmlRek(r)+")":"")}):el("span",{className:"m",textContent:"Belum"})),el("td",{className:"cat"},...(n.length?n.map(([k,x])=>el("span",{className:"tag",textContent:x})):[el("span",{className:"m",textContent:"–"})])),
 el("td",{className:"ak"},el("button",{textContent:"Cetak",ariaLabel:"Cetak penilaian "+r.nama,onclick:()=>cetak(r)}),el("button",{textContent:"Edit",onclick:()=>{if(dirty){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))))});
 t.append(tb);c.append(el("p",{className:"m",textContent:list.length+" penilaian, terbaru di atas. Geser tabel ke samping untuk melihat semua kolom."}),el("div",{className:"tb rkw"},t))}
-c.append(rekapRekam());c.append(el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx})));return c}
+c.append(rekapRekam());c.append(el("div",{className:"bar aksi"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx})));return c}
 async function xlsxBlob(){
 const list=Object.values(rows).sort((a,b)=>a.nama.localeCompare(b.nama));if(!list.length)return null;
 const wb=new ExcelJS.Workbook(),num=v=>v==null?null:Math.round(v*10)/10;
@@ -286,11 +286,11 @@ if(!gab)return w;
 const pgs=new Set(Object.values(gab.rows).map(r=>(r.penguji||"Tanpa nama").trim()));
 w.append(el("p",{textContent:pgs.size+" penguji, "+Object.keys(gab.rows).length+" penilaian, "+gab.rek.length+" rekaman."+(gab.dup?" "+gab.dup+" duplikat dilewati.":"")}));
 const u=el("ul",{className:"rl"});gab.src.forEach(x=>u.append(el("li",{textContent:x.berkas+": "+x.penguji+", "+Object.keys(x.data.rows).length+" penilaian, "+x.rek.length+" rekaman"})));gab.galat.forEach(x=>u.append(el("li",{className:"w",textContent:x.berkas+": "+x.alasan+". Dilewati."})));w.append(u);
-if(Object.keys(gab.rows).length||gab.rek.length)w.append(el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh hasil gabungan (ZIP)",onclick:()=>gabungUnduh(false)}),el("button",{textContent:"Unduh Excel gabungan saja",onclick:()=>gabungUnduh(true)}),el("button",{textContent:"Bersihkan",onclick:()=>{gab=null;msg="";render()}})));
+if(Object.keys(gab.rows).length||gab.rek.length)w.append(el("div",{className:"bar aksi"},el("button",{className:"p",textContent:"Unduh hasil gabungan (ZIP)",onclick:()=>gabungUnduh(false)}),el("button",{textContent:"Unduh Excel gabungan saja",onclick:()=>gabungUnduh(true)}),el("button",{textContent:"Bersihkan",onclick:()=>{gab=null;msg="";render()}})));
 return w}
 function kartuCadangan(){return el("div",{className:"card"},el("h2",{textContent:"Cadangan data"}),
 el("p",{className:"m",textContent:"Nilai dan daftar calon hanya ada di perangkat ini. Unduh cadangan sebelum ujian selesai dan simpan di tempat aman. Rekaman suara tidak ikut cadangan."}),
-el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh cadangan",onclick:cadangUnduh}),
+el("div",{className:"bar aksi"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh cadangan",onclick:cadangUnduh}),
 el("label",{className:"btnfile"},"Pulihkan dari cadangan",el("input",{type:"file",accept:"application/json,.json",ariaLabel:"Pilih berkas cadangan",onchange:e=>{cadangPulih(e.target.files[0]);e.target.value=""}}))),
 el("p",{className:"m",textContent:"Memulihkan hanya menambah data yang belum ada, tidak menimpa yang sudah ada."}))}
 
