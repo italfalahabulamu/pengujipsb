@@ -112,7 +112,7 @@ if(delRec==r.id){tb.append(el("tr",{className:"rk-hapus"},el("td",{colSpan:H.len
 tb.append(el("tr",{},el("td",{className:"hm",textContent:i+1}),el("th",{scope:"row"},el("div",{textContent:r.nama}),el("div",{className:"m",textContent:r.noreg||"tanpa nomor"})),el("td",{textContent:r.penguji||"tanpa nama"}),el("td",{textContent:tgl(r)}),el("td",{textContent:jam(r)}),
 el("td",{className:"nm",textContent:f(score(r,"quran").v)}),el("td",{className:"nm",textContent:f(score(r,"santri").v)}),el("td",{className:"nm",textContent:f(score(r,"wali").v)}),el("td",{className:"nm",textContent:f(ak(r))}),el("td",{className:"nm"},e!=null?el("span",{className:"nb "+(e>=70?"n3":e>=50?"n2":"n1"),title:tafsir(e),textContent:f(e)}):el("span",{className:"m",textContent:"–"})),
 el("td",{className:"rekc"},jmlRek(r)?el("span",{className:"ok",textContent:"Ada"+(jmlRek(r)>1?" ("+jmlRek(r)+")":"")}):el("span",{className:"m",textContent:"Belum"})),el("td",{className:"cat"},...(n.length?n.map(([k,x])=>el("span",{className:"tag",textContent:x})):[el("span",{className:"m",textContent:"–"})])),
-el("td",{className:"ak"},el("button",{textContent:"Cetak",ariaLabel:"Cetak penilaian "+r.nama,onclick:()=>cetak(r)}),el("button",{textContent:"Edit",onclick:()=>{if(dirty){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))))});
+el("td",{className:"ak"},el("button",{textContent:"Cetak",ariaLabel:"Cetak penilaian "+r.nama,onclick:()=>cetak(r)}),el("button",{textContent:"Edit",onclick:()=>{if(dirty&&content(cur)){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))))});
 t.append(tb);c.append(el("p",{className:"m",textContent:list.length+" penilaian, terbaru di atas. Geser tabel ke samping untuk melihat semua kolom."}),el("div",{className:"tb rkw"},t))}
 c.append(rekapRekam());c.append(el("div",{className:"bar aksi"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx})));return c}
 async function xlsxBlob(){
@@ -159,9 +159,9 @@ if(stable(cur)===stable({...r,id:cur.id})){cur=blank(ls.get("penguji")||r.penguj
 let armed=false,calon=ls.get("calon")||{},calonReady=false,delId="",paste="";
 if(!cur.penguji)cur.penguji=ls.get("penguji")||"";
 const uid=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const calonList=()=>Object.values(calon).sort((a,b)=>a.noreg.localeCompare(b.noreg,"id",{numeric:true})||a.nama.localeCompare(b.nama));
+const calonList=()=>Object.values(calon).sort((a,b)=>(a.noreg||"").localeCompare(b.noreg||"","id",{numeric:true})||(a.nama||"").localeCompare(b.nama||""));
 const same=(a,b)=>a.noreg&&b.noreg?a.noreg.trim().toLowerCase()==b.noreg.trim().toLowerCase():a.nama.trim().toLowerCase()==b.nama.trim().toLowerCase();
-async function putCalon(c){if(c.noreg&&Object.values(calon).some(o=>o.id!=c.id&&o.noreg.toLowerCase()==c.noreg.toLowerCase())){msg="No. pendaftaran "+c.noreg+" sudah dipakai calon lain.";render();return false}calon[c.id]=c;if(!db){ls.set("calon",calon);return}if(!c.nama.trim())return;
+async function putCalon(c){if(c.noreg&&Object.values(calon).some(o=>o.id!=c.id&&(o.noreg||"").toLowerCase()==c.noreg.toLowerCase())){msg="No. pendaftaran "+c.noreg+" sudah dipakai calon lain.";render();return false}calon[c.id]=c;if(!db){ls.set("calon",calon);return}if(!c.nama.trim())return;
 try{await db.doc("calon/"+c.id).set(c);msg="Daftar calon tersimpan."}catch{msg="Gagal menyimpan daftar calon."}document.querySelector("#ft span").textContent=msg}
 async function delCalon(id){try{if(db)await db.doc("calon/"+id).delete();delete calon[id];if(!db)ls.set("calon",calon);msg="Calon dihapus dari daftar. Nilai tersimpan tidak ikut terhapus."}catch{msg="Gagal menghapus."}delId="";render()}
 function pilihCalon(id){const c=calon[id];if(!c)return;if(rec.state!="idle"){msg="Selesaikan rekaman dulu.";return render()}
@@ -321,7 +321,7 @@ return c}
 /* ---- Perekam suara: disimpan di IndexedDB perangkat ini, diunduh manual ---- */
 const izinGet=n=>(ls.get("izin")||{})[n],izinSet=(n,v)=>{const o=ls.get("izin")||{};o[n]=v;ls.set("izin",o)};
 const rkey=d=>((d.noreg||d.nama)||"").trim().toLowerCase();
-let rec={state:"idle"},recs=[],delRek="",wl=null,tick=null;
+let kunciTab=null,rec={state:"idle"},recs=[],delRek="",wl=null,tick=null;
 const idb=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error("idb"));const r=indexedDB.open("psb-rekam",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("rec",{keyPath:"id"});d.createObjectStore("chunk",{autoIncrement:true}).createIndex("rid","rid")};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const itx=async(st,mode,fn)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(st,mode);let r;try{r=fn(t)}catch(e){return no(e)}t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})};
 const recPut=o=>itx(["rec"],"readwrite",t=>t.objectStore("rec").put(o));
@@ -346,16 +346,17 @@ const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),meta=
 try{await recPut(meta);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}catch{stream.getTracks().forEach(t=>t.stop());msg="Penyimpanan perangkat tidak bisa dipakai (mode privat?).";return render()}
 let seq=0;mr.ondataavailable=e=>{if(e.data&&e.data.size)chunkAdd(id,seq++,e.data).catch(()=>{rec.galat=true})};
 mr.onstop=()=>rekamSelesai(meta);
+if(navigator.locks)navigator.locks.request("psb-rekam-"+id,()=>new Promise(r=>{kunciTab=r})).catch(()=>{});
 mr.start(1000);rec={state:"rec",mr,stream,meta,acc:0,seg:Date.now()};kunci();clearInterval(tick);tick=setInterval(()=>{const n=document.getElementById("rt");if(n)n.textContent=mmss(durNow())},500);msg="Merekam…";render()}
 function rekamJeda(){if(rec.state=="rec"){rec.mr.pause();rec.acc+=Date.now()-rec.seg;rec.state="pause";render()}else if(rec.state=="pause"){rec.mr.resume();rec.seg=Date.now();rec.state="rec";render()}}
 function rekamStop(){if(rec.state=="idle")return;if(rec.state=="rec")rec.acc+=Date.now()-rec.seg;rec.state="menyimpan";rec.mr.stop();rec.stream.getTracks().forEach(t=>t.stop());render()}
 async function rekamRakit(meta,durasi,status){const cs=await chunksOf(meta.id),blob=new Blob(cs.map(c=>c.blob),{type:meta.mime||"audio/webm"});
 await recPut({...meta,status,durasi,size:blob.size,blob});await itx(["chunk"],"readwrite",t=>{const i=t.objectStore("chunk").index("rid").openKeyCursor(IDBKeyRange.only(meta.id));i.onsuccess=()=>{const c=i.result;if(c){t.objectStore("chunk").delete(c.primaryKey);c.continue()}}});return blob.size}
 async function rekamSelesai(meta){const d=rec.acc,galat=rec.galat,bu=rec.discard;clearInterval(tick);lepasKunci();
-if(bu){try{await recDel(meta.id)}catch{}rec={state:"idle"};try{recs=await recAll()}catch{}msg="Rekaman dibuang.";return render()}
+if(bu){try{await recDel(meta.id)}catch{}if(kunciTab){kunciTab();kunciTab=null}rec={state:"idle"};try{recs=await recAll()}catch{}msg="Rekaman dibuang.";return render()}
 try{const n=await rekamRakit(meta,d,"selesai");msg=(n?"Rekaman tersimpan di perangkat ini ("+mmss(d)+"). Unduh dari tab Rekap.":"Rekaman kosong, tidak tersimpan.")+(galat?" Ada bagian yang gagal disimpan.":"");if(!n)await recDel(meta.id)}catch{msg="Rekaman gagal disimpan. Penyimpanan perangkat mungkin penuh."}
-rec={state:"idle"};try{recs=await recAll()}catch{}render()}
-async function rekamPulih(){try{recs=await recAll();for(const r of recs.filter(x=>x.status=="merekam")){await rekamRakit(r,0,"terputus")}recs=await recAll();if(recs.some(r=>r.status=="terputus")){msg="Ada rekaman yang terputus (aplikasi tertutup saat merekam). Potongan yang sempat tersimpan ada di tab Rekap."}}catch{}render()}
+if(kunciTab){kunciTab();kunciTab=null}rec={state:"idle"};try{recs=await recAll()}catch{}render()}
+async function rekamPulih(){try{recs=await recAll();for(const r of recs.filter(x=>x.status=="merekam")){if(navigator.locks&&!await navigator.locks.request("psb-rekam-"+r.id,{ifAvailable:true},l=>!!l))continue;await rekamRakit(r,0,"terputus")}recs=await recAll();if(recs.some(r=>r.status=="terputus")){msg="Ada rekaman yang terputus (aplikasi tertutup saat merekam). Potongan yang sempat tersimpan ada di tab Rekap."}}catch{}render()}
 const namaRek=r=>{const p2=x=>String(x).padStart(2,"0"),d=new Date(r.mulai),nm=(r.nama+" "+(r.noreg||"")).replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim();return "Rekaman-"+nm+"-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"-"+p2(d.getHours())+"."+p2(d.getMinutes())+"."+ext(r.mime)};
 function unduhRek(r){const fn=namaRek(r);
 const u=URL.createObjectURL(r.blob);el("a",{href:u,download:fn}).click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -375,6 +376,7 @@ ikb(IK.buang,rec.konfirmBuang?"warn":"","Buang rekaman",rekamBuang),
 el("span",{className:"sep","aria-hidden":"true"}),
 el("button",{type:"button",className:"pill stop",ariaLabel:"Selesai dan simpan rekaman",onclick:rekamStop},el("span",{innerHTML:IK.stop}),el("span",{className:"rt",id:"rt",role:"timer",textContent:mmss(durNow())}))),
 el("div",{className:"rcap"},el("span",{className:"dot","aria-hidden":"true"}),el("span",{className:"m",textContent:(jd?"Dijeda":"Merekam")+" · "+rec.meta.nama})))}
+const ukuran=n=>n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1).replace(".",",")+" MB";
 const jmlRek=r=>recs.filter(x=>x.status!="merekam"&&rkey(x)==rkey(r)&&(x.penguji||"").trim()==(r.penguji||"").trim()).length;
 function rekapRekam(){const L=recs.slice().sort((a,b)=>b.mulai.localeCompare(a.mulai));const c=el("div",{className:"rkm"});
 c.append(el("h2",{textContent:"Rekaman wawancara ("+L.length+")"}),el("p",{className:"m",textContent:"Rekaman hanya ada di perangkat ini. Unduh lalu simpan di tempat aman milik panitia. Jangan diunggah ke repositori umum. Menghapus data browser ikut menghapus rekaman."}));
@@ -384,7 +386,7 @@ L.forEach(r=>{const d=new Date(r.mulai);
 if(delRek==r.id){tb.append(el("tr",{className:"rk-hapus"},el("td",{colSpan:8},el("span",{className:"w",textContent:"Hapus rekaman "+r.nama+"? Tidak bisa dikembalikan. "}),el("button",{textContent:"Batal",onclick:()=>{delRek="";render()}}),el("button",{className:"danger",textContent:"Ya, hapus",onclick:async()=>{try{await recDel(r.id);recs=await recAll();msg="Rekaman dihapus."}catch{msg="Gagal menghapus rekaman."}delRek="";render()}}))));return}
 const au=r.blob?el("audio",{controls:true,preload:"none",src:URL.createObjectURL(r.blob),ariaLabel:"Putar rekaman "+r.nama}):el("span",{className:"m",textContent:"–"});
 tb.append(el("tr",{},el("th",{scope:"row"},el("div",{textContent:r.nama}),el("div",{className:"m",textContent:r.noreg||"tanpa nomor"})),el("td",{textContent:r.penguji}),el("td",{textContent:tgl({waktu:r.mulai})}),el("td",{textContent:jam({waktu:r.mulai})}),
-el("td",{className:"nm",textContent:r.durasi?mmss(r.durasi):"–"}),el("td",{className:"nm",textContent:r.size?(r.size/1048576).toFixed(1).replace(".",",")+" MB":"–"}),el("td",{},au,r.status=="terputus"?el("span",{className:"tag",textContent:"Terputus"}):null),
+el("td",{className:"nm",textContent:r.durasi?mmss(r.durasi):"–"}),el("td",{className:"nm",textContent:r.size?ukuran(r.size):"–"}),el("td",{},au,r.status=="terputus"?el("span",{className:"tag",textContent:"Terputus"}):null),
 el("td",{className:"ak"},el("button",{textContent:"Unduh",disabled:!r.blob,onclick:()=>unduhRek(r)}),el("button",{textContent:"Hapus",onclick:()=>{delRek=r.id;render()}}))))});
 t.append(tb);c.append(el("div",{className:"tb rkw card"},t));return c}
 function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";

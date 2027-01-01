@@ -1,10 +1,11 @@
 /* Service worker: simpan file aplikasi agar bisa dibuka tanpa sinyal.
    Naikkan VERSI setiap kali file aplikasi berubah. */
-const VERSI = "psb-wawancara-v14";
+const VERSI = "psb-wawancara-v15";
 const FILE = ["./", "index.html", "css/style.css", "js/app.js", "vendor/exceljs.min.js",
-  "img/psb-logo.webp", "img/icon-192.png", "img/icon-512.png", "manifest.webmanifest"];
+  "img/psb-logo.webp", "img/psb-logo.png", "img/icon-192.png", "img/icon-512.png",
+  "img/icon-maskable-512.png", "img/apple-touch-icon.png", "manifest.webmanifest"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSI).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSI).then(c => Promise.all(FILE.map(u => fetch(new Request(u, { cache: "reload" })).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSI).map(k => caches.delete(k)))).then(() => self.clients.claim()));
