@@ -195,3 +195,7 @@ details.bantu p,details.bantu li{font-size:14px;line-height:1.45;margin:4px 0}de
 /* Aksesibilitas: tautan lewati ke isi */
 .lewati{position:absolute;left:8px;top:-60px;z-index:20;background:var(--a);color:var(--at);padding:10px 14px;border-radius:8px;font-weight:600;text-decoration:none}.lewati:focus{top:8px}
 #app:focus{outline:none}
+
+/* Rekap: cari, saring, urut */
+.bar.fl{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 6px}.bar.fl input,.bar.fl select{min-height:44px}
+@media(min-width:760px){.bar.fl{grid-template-columns:minmax(200px,2fr) 1fr 1.2fr 1.2fr}}
