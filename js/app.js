@@ -46,8 +46,8 @@ const cek=t=>(cur[key]||"").split("; ").includes(t),sinkron=()=>[...row.children
 list.forEach(t=>row.append(el("button",{type:"button",textContent:t,onclick:()=>{const x=(cur[key]||"").split("; ").filter(Boolean);cur[key]=(x.includes(t)?x.filter(v=>v!=t):[...x,t]).join("; ");inp.value=cur[key];draft();sinkron()}})));
 inp.addEventListener("input",sinkron);sinkron();w.append(row);return w}
 const bantuan=(ringkas,baris)=>el("details",{className:"bantu"},el("summary",{textContent:"Cara mengisi"}),el("p",{textContent:ringkas}),el("ul",{},...baris.map(x=>el("li",{textContent:x}))));
-function item(g,q,i){const k=g+i,bar=el("div",{className:"s"});
-for(let v=1;v<=5;v++){const b=el("button",{textContent:v,className:cur.s[k]==v?"on":"",onclick:()=>{cur.s[k]=cur.s[k]==v?0:v;draft();[...bar.children].forEach((x,j)=>x.className=cur.s[k]==j+1?"on":"")}});bar.append(b)}
+function item(g,q,i){const k=g+i,bar=el("div",{className:"s",role:"group",ariaLabel:"Skor "+q[0]+", 1 sampai 5"});
+for(let v=1;v<=5;v++){const b=el("button",{type:"button",textContent:v,className:cur.s[k]==v?"on":"",ariaPressed:String(cur.s[k]==v),onclick:()=>{cur.s[k]=cur.s[k]==v?0:v;draft();[...bar.children].forEach((x,j)=>{const on=cur.s[k]==j+1;x.className=on?"on":"";x.setAttribute("aria-pressed",String(on))})}});bar.append(b)}
 const ni=el("input",{placeholder:"Bukti / catatan singkat",ariaLabel:"Catatan "+q[0],value:cur.n[k]||"",style:"margin-top:8px",oninput:e=>{cur.n[k]=e.target.value;draft();sinkron()}}),
 cek=t=>(cur.n[k]||"").split("; ").includes(t),qn=el("div",{className:"qn",role:"group",ariaLabel:"Catatan cepat untuk "+q[0]}),
 sinkron=()=>[...qn.children].forEach((b,j)=>{const on=cek(CAT[g][j]);b.setAttribute("aria-pressed",on);b.className=on?"on":""});
@@ -400,7 +400,7 @@ el("td",{className:"ak"},el("button",{textContent:"Unduh",disabled:!r.blob,oncli
 t.append(tb);c.append(el("div",{className:"tb rkw card"},t));return c}
 function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";
 a.append(el("div",{className:"brand"},el("img",{className:"logo",src:"img/psb-logo.webp",alt:"PSB, Penerimaan Santri Baru, Pesantren Modern Al-Falah Abu Lam U",width:"140",height:"72"}),el("div",{},el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Penguji",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null))),
-el("div",{className:"stick"},el("div",{className:"navrow"},el("nav",{},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",onclick:()=>{tab=i;render();scrollTo(0,0)}}))),rbar())));
+el("div",{className:"stick"},el("div",{className:"navrow"},el("nav",{ariaLabel:"Menu utama"},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",ariaCurrent:i==tab?"page":null,onclick:()=>{tab=i;render();scrollTo(0,0)}}))),rbar())));
 if(tab==0)a.append(el("div",{className:"card"},pick(),field("Nama calon santri","nama"),field("Nomor pendaftaran","noreg"),choose("Jenjang","jenjang",["SMP","SMA"]),field("Nama penguji","penguji")),
 el("p",{className:"m",textContent:"Jika ragu, pilih skor lebih rendah dan catat. Butir yang tidak diuji biarkan kosong. Nilai mandiri sebelum berdiskusi; jangan memberi label psikologis."}),labelPsi());
 else if(K[tab]){const g=K[tab];if(g=="santri")a.append(el("p",{className:"m",textContent:"Awali obrolan hangat 2–3 menit (tidak dinilai). Bacakan pertanyaan sama persis dan berurutan."}),labelPsi());if(g=="wali")a.append(labelPsi());
