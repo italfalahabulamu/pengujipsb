@@ -108,9 +108,9 @@ el("td",{className:"nm",textContent:f(score(r,"quran").v)}),el("td",{className:"
 el("td",{className:"rekc"},jmlRek(r)?el("span",{className:"ok",textContent:"Ada"+(jmlRek(r)>1?" ("+jmlRek(r)+")":"")}):el("span",{className:"m",textContent:"Belum"})),el("td",{className:"cat"},...(n.length?n.map(([k,x])=>el("span",{className:"tag",textContent:x})):[el("span",{className:"m",textContent:"–"})])),
 el("td",{className:"ak"},el("button",{textContent:"Cetak",ariaLabel:"Cetak penilaian "+r.nama,onclick:()=>cetak(r)}),el("button",{textContent:"Edit",onclick:()=>{if(dirty){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))))});
 t.append(tb);c.append(el("p",{className:"m",textContent:list.length+" penilaian, terbaru di atas. Geser tabel ke samping untuk melihat semua kolom."}),el("div",{className:"tb rkw"},t))}
-c.append(rekapRekam());c.append(el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx}));return c}
-async function xlsx(){try{
-const list=Object.values(rows).sort((a,b)=>a.nama.localeCompare(b.nama));if(!list.length){msg="Belum ada penilaian tersimpan.";return render()}
+c.append(rekapRekam());c.append(el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx})));return c}
+async function xlsxBlob(){
+const list=Object.values(rows).sort((a,b)=>a.nama.localeCompare(b.nama));if(!list.length)return null;
 const wb=new ExcelJS.Workbook(),num=v=>v==null?null:Math.round(v*10)/10;
 const line={style:"thin",color:{argb:"FFB7C4BB"}},box={top:line,left:line,bottom:line,right:line};
 const paint=(c,bg,fg,size)=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:bg}};c.font={bold:true,color:{argb:fg},size:size||11};c.alignment={vertical:"middle",horizontal:"center",wrapText:true};c.border=box};
@@ -137,7 +137,8 @@ sheet("Rincian skor","RINCIAN SKOR PER BUTIR",[["IDENTITAS",id,0],...parts.map((
 list.map(r=>[...who(r),...parts.flatMap(([g])=>Q[g].map((q,i)=>r.s[g+i]||null)),r.tajwid===""?null:+r.tajwid,r.dasar]));
 sheet("Catatan","BUKTI DAN CATATAN PENGUJI",[["IDENTITAS",id,0],...parts.map(([g,l,k])=>[l.replace(" (skor 1–5)",""),Q[g].map(q=>[q[0],28]),k])],
 list.map(r=>[...who(r),...parts.flatMap(([g])=>Q[g].map((q,i)=>r.n[g+i]||""))]));
-const data=new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),now=new Date(),p2=x=>String(x).padStart(2,"0"),
+return new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+async function xlsx(){try{const data=await xlsxBlob();if(!data){msg="Belum ada penilaian tersimpan.";return render()}const now=new Date(),p2=x=>String(x).padStart(2,"0"),
 who2=(ls.get("penguji")||cur.penguji||"").replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()||"Penguji",
 filename=who2+"-"+now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate())+"-"+p2(now.getHours())+"."+p2(now.getMinutes())+".xlsx";
 const d=window.claude&&await window.claude.use("downloads");if(d)await d.save({filename,data});else el("a",{href:URL.createObjectURL(data),download:filename}).click()
@@ -192,8 +193,9 @@ return el("div",{className:"card"},el("h2",{textContent:"Pasang aplikasi"}),el("
 /* ---- Cadangan data: satu berkas JSON, tanpa rekaman suara ---- */
 const CAD="psb-wawancara-cadangan";
 const unduhTeks=(nama,teks,tipe)=>{const u=URL.createObjectURL(new Blob([teks],{type:tipe}));el("a",{href:u,download:nama}).click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+const cadangObj=d=>({format:CAD,versi:1,dibuat:d.toISOString(),data:{penguji:ls.get("penguji")||"",calon,rows,izin:ls.get("izin")||{}}});
 function cadangUnduh(){const d=new Date(),p2=x=>String(x).padStart(2,"0");
-const o={format:CAD,versi:1,dibuat:d.toISOString(),data:{penguji:ls.get("penguji")||"",calon,rows,izin:ls.get("izin")||{}}};
+const o=cadangObj(d);
 unduhTeks("Cadangan-Wawancara-PSB-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"-"+p2(d.getHours())+"."+p2(d.getMinutes())+".json",JSON.stringify(o),"application/json");
 msg="Cadangan diunduh ("+Object.keys(rows).length+" penilaian, "+Object.keys(calon).length+" calon). Rekaman suara tidak ikut, unduh terpisah dari tab Rekap.";render()}
 async function cadangPulih(file){if(!file)return;
@@ -206,9 +208,34 @@ const iz=ls.get("izin")||{};for(const k in o.data.izin||{})if(!(k in iz))iz[k]=o
 if(!db){ls.set("rows",rows)}ls.set("calon",calon);if(!ls.get("penguji")&&o.data.penguji)ls.set("penguji",o.data.penguji);
 msg="Cadangan dipulihkan: "+nr+" penilaian dan "+nc+" calon ditambahkan. Data yang sudah ada di perangkat ini tidak ditimpa."}
 catch{msg="Berkas cadangan tidak bisa dibaca. Data tidak diubah."}render()}
+
+/* ---- ZIP tanpa kompresi (rekaman sudah terkompresi), ditulis sendiri agar tanpa pustaka ---- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function buatZip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0,n=new Date();
+const dt=((n.getHours()<<11)|(n.getMinutes()<<5)|(n.getSeconds()>>1))&0xFFFF,dd=(((n.getFullYear()-1980)<<9)|((n.getMonth()+1)<<5)|n.getDate())&0xFFFF;
+for(const f of files){const u=new Uint8Array(await f.blob.arrayBuffer()),nm=te.encode(f.name),crc=crc32(u),sz=u.length;if(sz>=0xFFFFFFFF||off>=0xFFFFFFFF)throw new Error("zip64");
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+parts.push(h.buffer,nm,f.blob);
+const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+cen.push(c.buffer,nm);off+=30+nm.length+sz}
+let cs=0;cen.forEach(x=>cs+=x.byteLength);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+return new Blob([...parts,...cen,e.buffer],{type:"application/zip"})}
+async function unduhSemua(){if(rec.state!="idle"){msg="Hentikan rekaman dulu (tombol merah), lalu unduh.";return render()}
+msg="Menyiapkan unduhan semua data…";render();
+try{try{recs=await recAll()}catch{}
+const now=new Date(),p2=x=>String(x).padStart(2,"0"),aman=t=>(t||"").replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim(),files=[];
+files.push({name:"Cadangan-data.json",blob:new Blob([JSON.stringify(cadangObj(now))],{type:"application/json"})});
+const x=Object.keys(rows).length?await xlsxBlob():null;if(x)files.push({name:"Rekap-penilaian.xlsx",blob:x});
+const pakai=new Set();let nr=0;recs.filter(r=>r.blob).sort((a,b)=>a.mulai.localeCompare(b.mulai)).forEach(r=>{let n=namaRek(r),i=1;while(pakai.has(n))n=namaRek(r).replace(/(\.[^.]+)$/,"-"+(++i)+"$1");pakai.add(n);files.push({name:"Rekaman/"+n,blob:r.blob});nr++});
+const z=await buatZip(files),who=aman(ls.get("penguji")||cur.penguji)||"Penguji",
+filename=who+" - "+now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate())+" "+p2(now.getHours())+"."+p2(now.getMinutes())+".zip";
+const d=window.claude&&await window.claude.use("downloads");if(d)await d.save({filename,data:z});else{const u=URL.createObjectURL(z);el("a",{href:u,download:filename}).click();setTimeout(()=>URL.revokeObjectURL(u),8000)}
+msg="Unduhan siap: "+Object.keys(rows).length+" penilaian, "+nr+" rekaman ("+(z.size/1048576).toFixed(1).replace(".",",")+" MB). Simpan di tempat aman."}
+catch(e){console.error(e);msg=e&&e.message=="zip64"?"Data terlalu besar untuk satu berkas ZIP. Unduh rekaman satu per satu dari tab Rekap.":"Unduhan semua data gagal. Coba lagi."}render()}
 function kartuCadangan(){return el("div",{className:"card"},el("h2",{textContent:"Cadangan data"}),
 el("p",{className:"m",textContent:"Nilai dan daftar calon hanya ada di perangkat ini. Unduh cadangan sebelum ujian selesai dan simpan di tempat aman. Rekaman suara tidak ikut cadangan."}),
-el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh cadangan",onclick:cadangUnduh}),
+el("div",{className:"bar"},el("button",{className:"p",textContent:"Unduh semua data (ZIP)",onclick:unduhSemua}),el("button",{textContent:"Unduh cadangan",onclick:cadangUnduh}),
 el("label",{className:"btnfile"},"Pulihkan dari cadangan",el("input",{type:"file",accept:"application/json,.json",ariaLabel:"Pilih berkas cadangan",onchange:e=>{cadangPulih(e.target.files[0]);e.target.value=""}}))),
 el("p",{className:"m",textContent:"Memulihkan hanya menambah data yang belum ada, tidak menimpa yang sudah ada."}))}
 
@@ -274,8 +301,8 @@ if(bu){try{await recDel(meta.id)}catch{}rec={state:"idle"};try{recs=await recAll
 try{const n=await rekamRakit(meta,d,"selesai");msg=(n?"Rekaman tersimpan di perangkat ini ("+mmss(d)+"). Unduh dari tab Rekap.":"Rekaman kosong, tidak tersimpan.")+(galat?" Ada bagian yang gagal disimpan.":"");if(!n)await recDel(meta.id)}catch{msg="Rekaman gagal disimpan. Penyimpanan perangkat mungkin penuh."}
 rec={state:"idle"};try{recs=await recAll()}catch{}render()}
 async function rekamPulih(){try{recs=await recAll();for(const r of recs.filter(x=>x.status=="merekam")){await rekamRakit(r,0,"terputus")}recs=await recAll();if(recs.some(r=>r.status=="terputus")){msg="Ada rekaman yang terputus (aplikasi tertutup saat merekam). Potongan yang sempat tersimpan ada di tab Rekap."}}catch{}render()}
-function unduhRek(r){const p2=x=>String(x).padStart(2,"0"),d=new Date(r.mulai),nm=(r.nama+" "+(r.noreg||"")).replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim();
-const fn="Rekaman-"+nm+"-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"-"+p2(d.getHours())+"."+p2(d.getMinutes())+"."+ext(r.mime);
+const namaRek=r=>{const p2=x=>String(x).padStart(2,"0"),d=new Date(r.mulai),nm=(r.nama+" "+(r.noreg||"")).replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim();return "Rekaman-"+nm+"-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"-"+p2(d.getHours())+"."+p2(d.getMinutes())+"."+ext(r.mime)};
+function unduhRek(r){const fn=namaRek(r);
 const u=URL.createObjectURL(r.blob);el("a",{href:u,download:fn}).click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const IK={jeda:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>',lanjut:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',buang:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4.5h6V7m-8 0 1 12.5h8L17 7M10 11v5m4-5v5"/></svg>',stop:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>',mic:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>'};
 const ikb=(ik,cls,label,fn)=>el("button",{type:"button",className:"ib "+cls,innerHTML:ik,ariaLabel:label,title:label,onclick:fn});

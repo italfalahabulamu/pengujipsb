@@ -45,3 +45,7 @@ Perekam suara hanya jalan lewat alamat HTTPS, jadi gunakan GitHub Pages.
 Setiap kali file aplikasi diubah, naikkan angka `VERSI` di `sw.js` (misalnya `psb-wawancara-v2`) agar perangkat penguji mengambil versi baru.
 
 Data nilai dan rekaman tetap hanya di perangkat masing-masing penguji. Jangan unggah rekaman ke repositori.
+
+## Unduh semua data
+
+Tombol "Unduh semua data (ZIP)" di tab Rekap dan Setting membuat satu berkas ZIP bernama `Nama Penguji - tanggal jam.zip`. Isinya `Cadangan-data.json` (bisa dipulihkan di Setting), `Rekap-penilaian.xlsx`, dan folder `Rekaman/` berisi semua file rekaman di perangkat itu. Simpan di tempat aman dan jangan unggah ke repositori umum.
