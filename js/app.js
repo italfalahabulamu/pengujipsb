@@ -27,7 +27,7 @@ const tafsir=x=>{const v=x==null?null:Math.round(x*10)/10;return v==null?"":v>=9
 const full=d=>["quran","santri"].every(g=>{const x=score(d,g);return x.n==x.all});
 const ak=d=>d.akademik===""||isNaN(+d.akademik)?null:Math.min(100,Math.max(0,+d.akademik));
 function field(label,key,a={}){return el("div",{},el("label",{textContent:label}),el(a.rows?"textarea":"input",{...a,value:cur[key],ariaLabel:label,oninput:e=>{cur[key]=e.target.value;draft()}}))}
-function check(label,key){return el("label",{},el("input",{type:"checkbox",checked:cur[key],onchange:e=>{cur[key]=e.target.checked;draft()}}),label)}
+function check(label,key){return el("label",{className:"ck"},el("input",{type:"checkbox",checked:cur[key],onchange:e=>{cur[key]=e.target.checked;draft()}}),label)}
 function choose(label,key,opts){const s=el("select",{ariaLabel:label,onchange:e=>{cur[key]=e.target.value;draft()}},...["",...opts].map(o=>el("option",{value:o,textContent:o||"— pilih —"})));s.value=cur[key];return el("div",{},el("label",{textContent:label}),s)}
 function seg(label,key,opts){const bar=el("div",{className:"s seg",role:"group",ariaLabel:label});
 opts.forEach(o=>{const b=el("button",{type:"button",textContent:o,className:cur[key]===o?"on":"",ariaPressed:String(cur[key]===o),onclick:()=>{cur[key]=cur[key]===o?"":o;draft();[...bar.children].forEach(x=>{const on=cur[key]===x.textContent;x.className=on?"on":"";x.setAttribute("aria-pressed",String(on))})}});bar.append(b)});
@@ -44,11 +44,17 @@ for(let v=1;v<=5;v++){const b=el("button",{textContent:v,className:cur.s[k]==v?"
 return el("div",{className:"card"},el("b",{className:"jd",textContent:(i+1)+". "+q[0]+(g=="wali"?"":" ("+q[1]+")")}),el("div",{className:"qs",textContent:q[2]}),bar,
 el("div",{className:"rb r5"},el("b",{textContent:"5"}),q[3]),el("div",{className:"rb r3"},el("b",{textContent:"3"}),q[4]),el("div",{className:"rb r1"},el("b",{textContent:"1"}),q[5]),
 el("input",{placeholder:"Bukti / catatan singkat",ariaLabel:"Catatan "+q[0],value:cur.n[k]||"",style:"margin-top:8px",oninput:e=>{cur.n[k]=e.target.value;draft()}}))}
-function result(){const c=el("div",{className:"card"}),q=score(cur,"quran"),s=score(cur,"santri"),w=score(cur,"wali");
-[["Al-Qur'an",q],["Wawancara santri",s],["Wawancara wali (terpisah)",w]].forEach(([l,x])=>c.append(el("p",{},el("b",{textContent:l+": "+f(x.v)}),el("span",{className:"m",textContent:` ${tafsir(x.v)} · ${x.n}/${x.all} dinilai`}))));
-const a=ak(cur),end=q.v!=null&&s.v!=null&&a!=null?q.v*.4+a*.3+s.v*.3:null;
-c.append(field("Nilai Akademik (0–100)","akademik",{type:"number",min:0,max:100,onchange:render}),el("p",{},el("b",{textContent:"Nilai akhir: "+f(end)+" "+tafsir(end)+(end!=null&&!full(cur)?" (BELUM LENGKAP)":"")})),el("div",{className:"m",textContent:"Al-Qur'an 40% + Akademik 30% + Wawancara santri 30%. Periksa jumlah butir yang dinilai sebelum memakai nilai."}),
-el("h2",{textContent:"Wajib ditindaklanjuti tim"}),check("Anak menolak mondok","flag1"),check("Cara mengatasi masalah merugikan diri / orang lain","flag2"),field("Rekomendasi dan alasan (1–3 kalimat)","rek",{rows:3}));return c}
+function result(){const c=el("div",{className:"hs"}),q=score(cur,"quran"),s=score(cur,"santri"),w=score(cur,"wali"),a=ak(cur),end=endv(cur),lengkap=full(cur),k=end==null?"kosong":end>=70?"n3":end>=50?"n2":"n1";
+c.append(el("div",{className:"card hero "+k},el("div",{className:"m",textContent:"Nilai akhir"}),el("div",{className:"big",textContent:f(end)}),el("div",{className:"tf",textContent:end==null?"Belum bisa dihitung":tafsir(end)}),
+el("span",{className:"tag2 "+(lengkap?"ok2":"w2"),textContent:lengkap?"Semua butir sudah dinilai":"Belum lengkap, jangan dipakai dulu"}),
+el("div",{className:"m",textContent:a==null?"Isi nilai akademik di bawah untuk menghitung nilai akhir.":"Al-Qur'an 40% + Akademik 30% + Wawancara santri 30%"})));
+const row=(l,x,bobot,tab2)=>el("div",{className:"br"},el("div",{className:"brh"},el("b",{textContent:l}),el("span",{textContent:f(x.v)})),el("div",{className:"bar2"},el("i",{style:"width:"+(x.v==null?0:Math.min(100,x.v))+"%"})),el("div",{className:"m",textContent:(tafsir(x.v)||"belum dinilai")+" · "+x.n+"/"+x.all+" butir dinilai"+(bobot?" · bobot "+bobot:"")}));
+c.append(el("h2",{textContent:"Rincian nilai"}),el("div",{className:"card"},row("Al-Qur'an",q,"40%"),row("Wawancara santri",s,"30%"),row("Wawancara wali",w,"")),
+el("div",{className:"m",textContent:"Wawancara wali dinilai terpisah dan tidak masuk nilai akhir."}));
+const kurang=[["quran","Al-Qur'an",1],["santri","Wawancara santri",2]].map(([g,l,t])=>[l,t,Q[g].length-score(cur,g).n]).filter(x=>x[2]>0);
+if(kurang.length)c.append(el("div",{className:"card miss"},el("b",{textContent:"Butir yang belum dinilai"}),...kurang.map(([l,t,n])=>el("div",{className:"s"},el("span",{textContent:l+": "+n+" butir"}),el("button",{type:"button",textContent:"Lengkapi",onclick:()=>{tab=t;render();scrollTo(0,0)}})))));
+c.append(el("h2",{textContent:"Nilai akademik"}),el("div",{className:"card"},field("Nilai akademik (0–100)","akademik",{type:"number",inputMode:"decimal",min:0,max:100,onchange:render}),el("div",{className:"m",textContent:"Diisi dari hasil ujian tulis calon santri."})));
+c.append(el("h2",{textContent:"Wajib ditindaklanjuti tim"}),el("div",{className:"card"},el("div",{className:"m",textContent:"Centang bila terlihat. Tim akan menghubungi wali. Jangan memberi label psikologis, cukup tulis perilakunya."}),check("Anak menolak mondok","flag1"),check("Cara mengatasi masalah merugikan diri / orang lain","flag2"),field("Rekomendasi dan alasan (1–3 kalimat)","rek",{rows:3})));return c}
 let delRec="";
 async function delRecord(id){try{if(db)await db.doc("penilaian/"+id).delete();else{const rest={...rows};delete rest[id];if(!ls.set("rows",rest))throw 0}
 delete rows[id];if(cur.id==id){cur=blank(cur.penguji);ls.set("draft",cur);dirty=false}msg="Penilaian dihapus."}catch{msg="Gagal menghapus. Coba lagi."}delRec="";render()}
