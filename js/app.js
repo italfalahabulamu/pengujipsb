@@ -42,21 +42,23 @@ function result(){const c=el("div",{className:"card"}),q=score(cur,"quran"),s=sc
 const a=ak(cur),end=q.v!=null&&s.v!=null&&a!=null?q.v*.4+a*.3+s.v*.3:null;
 c.append(field("Nilai Akademik (0–100)","akademik",{type:"number",min:0,max:100,onchange:render}),el("p",{},el("b",{textContent:"Nilai akhir: "+f(end)+" "+tafsir(end)+(end!=null&&!full(cur)?" (BELUM LENGKAP)":"")})),el("div",{className:"m",textContent:"Al-Qur'an 40% + Akademik 30% + Wawancara santri 30%. Periksa jumlah butir yang dinilai sebelum memakai nilai."}),
 el("h2",{textContent:"Wajib ditindaklanjuti tim"}),check("Anak menolak mondok","flag1"),check("Cara mengatasi masalah merugikan diri / orang lain","flag2"),field("Rekomendasi dan alasan (1–3 kalimat)","rek",{rows:3}));return c}
-function group(){const m={};Object.values(rows).forEach(r=>{const k=(r.noreg||r.nama).trim().toLowerCase();(m[k]=m[k]||[]).push(r)});return Object.values(m)}
-const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
 let delRec="";
-function confirmBox(r){return el("div",{className:"card",role:"alertdialog"},el("div",{className:"w",textContent:"Hapus penilaian "+r.nama+" oleh "+(r.penguji||"tanpa nama")+"? Data yang dihapus tidak bisa dikembalikan."}),el("div",{className:"s"},el("button",{textContent:"Batal",onclick:()=>{delRec="";render()}}),el("button",{className:"danger",textContent:"Ya, hapus",onclick:()=>delRecord(r.id)})))}
 async function delRecord(id){try{if(db)await db.doc("penilaian/"+id).delete();else{const rest={...rows};delete rest[id];if(!ls.set("rows",rest))throw 0}
 delete rows[id];if(cur.id==id){cur=blank(cur.penguji);ls.set("draft",cur);dirty=false}msg="Penilaian dihapus."}catch{msg="Gagal menghapus. Coba lagi."}delRec="";render()}
+const endv=r=>{const q=score(r,"quran").v,s=score(r,"santri").v,a=ak(r);return q!=null&&s!=null&&a!=null?q*.4+a*.3+s*.3:null};
+const tgl=r=>{const d=new Date(r.waktu);return isNaN(d)?"":d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})},jam=r=>{const d=new Date(r.waktu);return isNaN(d)?"":d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".")};
 function recap(){const c=el("div");
 if(!ready)c.append(el("p",{className:"m",textContent:"Memuat data…"}));
 else if(!Object.keys(rows).length)c.append(el("p",{className:"m",textContent:"Belum ada penilaian tersimpan."}));
-group().forEach(g=>{const card=el("div",{className:"card"},el("b",{textContent:g[0].nama+(g[0].noreg?" · "+g[0].noreg:"")}),
-el("div",{textContent:`Rata-rata — Qur'an ${f(avg(g.map(r=>score(r,"quran").v)))} · Santri ${f(avg(g.map(r=>score(r,"santri").v)))} · Wali ${f(avg(g.map(r=>score(r,"wali").v)))}`}));
-if(g.some(r=>!full(r)))card.append(el("div",{className:"w",textContent:"Ada penilaian yang butirnya belum lengkap"}));
-if(g.some(r=>r.flag1||r.flag2))card.append(el("div",{className:"w",textContent:"⚠ Perlu tindak lanjut tim"}));
-if(g.some(r=>r.spp.startsWith("Perlu")))card.append(el("div",{className:"w",textContent:"SPP: tindak lanjut bendahara"}));
-g.forEach(r=>card.append(el("div",{className:"m",textContent:"Penguji: "+(r.penguji||"tanpa nama")}),delRec==r.id?confirmBox(r):el("div",{className:"s"},el("button",{textContent:"Edit",onclick:()=>{if(dirty){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))));c.append(card)});
+else{const list=Object.values(rows).sort((x,y)=>(y.waktu||"").localeCompare(x.waktu||"")),H=["No","Calon santri","No. daftar","Penguji","Tanggal uji","Jam","Qur'an","Santri","Wali","Akademik","Nilai akhir","Catatan","Aksi"];
+const t=el("table",{className:"rk"},el("thead",{},el("tr",{},...H.map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");
+list.forEach((r,i)=>{const e=endv(r),n=[];if(!full(r))n.push(["w","Belum lengkap"]);if(r.flag1||r.flag2)n.push(["w","Tindak lanjut tim"]);if((r.spp||"").startsWith("Perlu"))n.push(["w","SPP: bendahara"]);
+if(delRec==r.id){tb.append(el("tr",{className:"rk-hapus"},el("td",{colSpan:H.length},el("span",{className:"w",textContent:"Hapus penilaian "+r.nama+" oleh "+(r.penguji||"tanpa nama")+"? Tidak bisa dikembalikan. "}),el("button",{textContent:"Batal",onclick:()=>{delRec="";render()}}),el("button",{className:"danger",textContent:"Ya, hapus",onclick:()=>delRecord(r.id)}))));return}
+tb.append(el("tr",{},el("td",{textContent:i+1}),el("th",{scope:"row",textContent:r.nama}),el("td",{textContent:r.noreg||"–"}),el("td",{textContent:r.penguji||"tanpa nama"}),el("td",{textContent:tgl(r)}),el("td",{textContent:jam(r)}),
+el("td",{className:"nm",textContent:f(score(r,"quran").v)}),el("td",{className:"nm",textContent:f(score(r,"santri").v)}),el("td",{className:"nm",textContent:f(score(r,"wali").v)}),el("td",{className:"nm",textContent:f(ak(r))}),el("td",{className:"nm"},el("b",{textContent:f(e)}),e!=null?el("div",{className:"m",textContent:tafsir(e)}):null),
+el("td",{},...(n.length?n.map(([k,x])=>el("div",{className:k,textContent:x})):[el("span",{className:"m",textContent:"–"})])),
+el("td",{className:"ak"},el("button",{textContent:"Edit",onclick:()=>{if(dirty){msg="Simpan penilaian yang sedang diisi dulu.";return render()}cur=JSON.parse(JSON.stringify({...blank(),...r}));ls.set("draft",cur);tab=0;msg="Mode edit: ubah isian, lalu tekan Simpan.";render()}}),el("button",{textContent:"Hapus",onclick:()=>{delRec=r.id;render()}}))))});
+t.append(tb);c.append(el("p",{className:"m",textContent:list.length+" penilaian, terbaru di atas. Geser tabel ke samping untuk melihat semua kolom."}),el("div",{className:"tb rkw"},t))}
 c.append(el("button",{textContent:"Unduh rekap (Excel)",onclick:xlsx}));return c}
 async function xlsx(){try{
 const list=Object.values(rows).sort((a,b)=>a.nama.localeCompare(b.nama));if(!list.length){msg="Belum ada penilaian tersimpan.";return render()}
@@ -71,7 +73,7 @@ let at=1;groups.forEach(([label,cs,k])=>{ws.getCell(4,at).value=label;if(cs.leng
 ws.getRow(4).height=22;ws.getRow(5).height=34;
 data.forEach((vals,i)=>{const r=ws.addRow(vals);for(let j=1;j<=n;j++){const c=r.getCell(j);c.border=box;c.alignment={vertical:"top",wrapText:true,horizontal:typeof c.value=="number"?"center":"left"};if(i%2)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF3F6F3"}}}});
 ws.autoFilter={from:{row:5,column:1},to:{row:5+data.length,column:n}};return ws}
-const id=[["Nama calon",24],["No. daftar",13],["Jenjang",9],["Penguji",18]],who=r=>[r.nama,r.noreg,r.jenjang,r.penguji];
+const id=[["Nama calon",24],["No. daftar",13],["Jenjang",9],["Penguji",18],["Tanggal uji",13],["Jam",8]],who=r=>[r.nama,r.noreg,r.jenjang,r.penguji,tgl(r),jam(r)];
 sheet("Rekap","REKAP PENILAIAN SELEKSI SANTRI BARU",[["IDENTITAS",id,0],["NILAI",[["Al-Qur'an",11],["Akademik",11],["Wawancara santri",13],["Nilai akhir",11],["Tafsir",13],["Wawancara wali",13]],1],["TINDAK LANJUT",[["Status SPP",20],["Anak menolak mondok",13],["Cara merugikan diri / orang lain",15],["Rekomendasi dan alasan",45]],4]],
 list.map(r=>{const q=score(r,"quran").v,s=score(r,"santri").v,a=ak(r),end=q!=null&&s!=null&&a!=null?q*.4+a*.3+s*.3:null;return[...who(r),num(q),a,num(s),num(end),tafsir(end)+(end!=null&&!full(r)?" (belum lengkap)":""),num(score(r,"wali").v),r.spp,r.flag1?"Ya":"",r.flag2?"Ya":"",r.rek]}));
 const parts=[["quran","AL-QUR'AN (skor 1–5)",1],["santri","WAWANCARA SANTRI (skor 1–5)",2],["wali","WAWANCARA WALI (skor 1–5)",3]];
@@ -116,7 +118,7 @@ t.append(el("tr",{},el("td",{textContent:i+1}),el("td",{},inp("nama","Nama")),el
 c.append(el("h2",{textContent:"Daftar calon santri ("+calonList().length+")"}),el("div",{className:"card tb"},t,el("button",{textContent:"+ Tambah baris",onclick:()=>{const id=uid();calon[id]={id,nama:"",noreg:"",jenjang:""};if(!db)ls.set("calon",calon);render()}})),
 el("div",{className:"card"},el("label",{textContent:"Tempel dari Excel (kolom: nama, no. pendaftaran, jenjang)"}),el("textarea",{rows:4,ariaLabel:"Tempel daftar calon",value:paste,oninput:e=>paste=e.target.value}),el("button",{textContent:"Masukkan ke tabel",onclick:async()=>{let n=0,skip=0;for(const line of paste.split(/\r?\n/)){const[nama="",noreg="",j=""]=line.split(/\t|;/).map(x=>x.trim());if(!nama||/^nama/i.test(nama))continue;const x={id:uid(),nama,noreg,jenjang:["SMP","SMA"].includes(j.toUpperCase())?j.toUpperCase():""};if(Object.values(calon).some(o=>same(o,x))){skip++;continue}if(await putCalon(x)===false){skip++;continue}n++}paste="";msg=n+" calon ditambahkan"+(skip?", "+skip+" dilewati karena sudah ada.":".");render()}})));
 return c}
-function render(){const y=scrollY,a=$("app");a.textContent="";
+function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";
 a.append(el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Pesantren Modern Al-Falah Abu Lam U",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null),
 el("nav",{},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",onclick:()=>{tab=i;render();scrollTo(0,0)}}))));
 if(tab==0)a.append(el("div",{className:"card"},pick(),field("Nama calon santri","nama"),field("Nomor pendaftaran","noreg"),choose("Jenjang","jenjang",["SMP","SMA"]),field("Nama penguji","penguji")),
@@ -129,7 +131,7 @@ if(g=="wali")a.append(el("div",{className:"card"},el("b",{textContent:"SPP (tida
 else a.append(tab==4?result():tab==5?recap():setting());
 const ft=$("ft");ft.textContent="";ft.append(el("button",{className:"p",textContent:"Simpan",disabled:saving,onclick:save}),
 el("button",{textContent:armed?"Ketuk lagi: buang isian belum disimpan":"Calon baru",onclick:()=>{if(dirty&&!armed){armed=true;return render()}armed=false;cur=blank(ls.get("penguji")||cur.penguji);ls.set("draft",cur);dirty=false;msg="";tab=0;render()}}),
-el("span",{className:"m",textContent:msg,role:"status"}));scrollTo(0,y)}
+el("span",{className:"m",textContent:msg,role:"status"}));{const on=document.querySelector("nav .on");if(on)on.parentNode.scrollLeft=Math.max(0,on.offsetLeft-24)}scrollTo(0,y)}
 const unsaved=()=>rows[cur.id]?stable(rows[cur.id])!==stable(cur):!!(cur.nama||content(cur));
 dirty=unsaved();render();
 (async()=>{try{db=window.claude?await window.claude.use("db"):null}catch{db=null}

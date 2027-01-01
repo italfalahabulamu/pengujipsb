@@ -28,6 +28,13 @@ nav button{flex:0 0 auto;min-height:44px;padding:8px 14px;scroll-snap-align:star
 footer{box-shadow:0 -6px 16px rgba(0,0,0,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 footer button{min-height:46px}footer button.p{flex:1 1 140px;max-width:260px;font-size:17px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-@media(min-width:760px){main{padding-top:24px}nav{margin:0}}
+@media(min-width:760px){main{padding-top:24px}nav{margin:0;padding:8px 0}}main.lebar{max-width:1240px}
 
 .seg button{min-height:48px;font-size:18px}
+
+.rkw{padding:0;overflow-x:auto}.rk{font-size:13px;min-width:980px}.rk th,.rk td{white-space:nowrap;padding:8px 8px;vertical-align:top}
+.rk thead th{position:sticky;top:0;background:var(--c);z-index:1;border-bottom:2px solid var(--l);font-size:12px;color:var(--m)}
+.rk tbody th{position:sticky;left:0;font-weight:600;z-index:1;box-shadow:1px 0 0 var(--l)}
+.rk tbody tr{background:var(--c)}.rk tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 70%,var(--c))}.rk tbody th{background:inherit}
+.rk .nm{text-align:right;font-variant-numeric:tabular-nums}.rk .ak button{margin:0 6px 0 0;padding:6px 10px;font-size:13px}
+.rk-hapus td{white-space:normal;background:color-mix(in srgb,var(--w) 12%,var(--c))}.rk-hapus button{margin-left:6px}
