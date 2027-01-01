@@ -29,6 +29,9 @@ const ak=d=>d.akademik===""||isNaN(+d.akademik)?null:Math.min(100,Math.max(0,+d.
 function field(label,key,a={}){return el("div",{},el("label",{textContent:label}),el(a.rows?"textarea":"input",{...a,value:cur[key],ariaLabel:label,oninput:e=>{cur[key]=e.target.value;draft()}}))}
 function check(label,key){return el("label",{},el("input",{type:"checkbox",checked:cur[key],onchange:e=>{cur[key]=e.target.checked;draft()}}),label)}
 function choose(label,key,opts){const s=el("select",{ariaLabel:label,onchange:e=>{cur[key]=e.target.value;draft()}},...["",...opts].map(o=>el("option",{value:o,textContent:o||"— pilih —"})));s.value=cur[key];return el("div",{},el("label",{textContent:label}),s)}
+function seg(label,key,opts){const bar=el("div",{className:"s seg",role:"group",ariaLabel:label});
+opts.forEach(o=>{const b=el("button",{type:"button",textContent:o,className:cur[key]===o?"on":"",ariaPressed:String(cur[key]===o),onclick:()=>{cur[key]=cur[key]===o?"":o;draft();[...bar.children].forEach(x=>{const on=cur[key]===x.textContent;x.className=on?"on":"";x.setAttribute("aria-pressed",String(on))})}});bar.append(b)});
+return el("div",{},el("label",{textContent:label}),bar)}
 function item(g,q,i){const k=g+i,bar=el("div",{className:"s"});
 for(let v=1;v<=5;v++){const b=el("button",{textContent:v,className:cur.s[k]==v?"on":"",onclick:()=>{cur.s[k]=cur.s[k]==v?0:v;draft();[...bar.children].forEach((x,j)=>x.className=cur.s[k]==j+1?"on":"")}});bar.append(b)}
 return el("div",{className:"card"},el("b",{className:"jd",textContent:(i+1)+". "+q[0]+(g=="wali"?"":" ("+q[1]+")")}),el("div",{className:"qs",textContent:q[2]}),bar,
@@ -121,7 +124,7 @@ el("p",{className:"m",textContent:"Jika ragu, pilih skor lebih rendah dan catat.
 else if(K[tab]){const g=K[tab];if(g=="santri")a.append(el("p",{className:"m",textContent:"Awali obrolan hangat 2–3 menit (tidak dinilai). Bacakan pertanyaan sama persis dan berurutan."}));
 if(g=="quran")a.append(el("p",{className:"m",textContent:"Al-Fatihah dan 10 ayat pilihan."}));
 Q[g].forEach((q,i)=>a.append(item(g,q,i)));
-if(g=="quran")a.append(el("div",{className:"card"},choose("Soal tajwid benar (penempatan, tidak dinilai)","tajwid",["0","1","2","3","4","5"]),choose("Huruf hijaiyah dan harakat dasar (jika makhraj / kelancaran = 1)","dasar",["Ya","Belum"])));
+if(g=="quran")a.append(el("div",{className:"card"},seg("Soal tajwid benar (penempatan, tidak dinilai)","tajwid",["0","1","2","3","4","5"]),seg("Huruf hijaiyah dan harakat dasar (jika makhraj / kelancaran = 1)","dasar",["Ya","Belum"])));
 if(g=="wali")a.append(el("div",{className:"card"},el("b",{textContent:"SPP (tidak diberi skor)"}),el("div",{className:"m",textContent:"SPP mencakup pendidikan, asrama, konsumsi. Tanyakan rencana pembayaran dan langkah bila ada kesulitan. Jangan tanyakan gaji atau minta bukti penghasilan. Keringanan lewat jalur tertulis panitia."}),choose("Status","spp",["Sudah dipahami","Perlu tindak lanjut bendahara"])))}
 else a.append(tab==4?result():tab==5?recap():setting());
 const ft=$("ft");ft.textContent="";ft.append(el("button",{className:"p",textContent:"Simpan",disabled:saving,onclick:save}),

@@ -29,3 +29,5 @@ footer{box-shadow:0 -6px 16px rgba(0,0,0,.08);padding:10px 12px calc(10px + env(
 footer button{min-height:46px}footer button.p{flex:1 1 140px;max-width:260px;font-size:17px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 @media(min-width:760px){main{padding-top:24px}nav{margin:0}}
+
+.seg button{min-height:48px;font-size:18px}
