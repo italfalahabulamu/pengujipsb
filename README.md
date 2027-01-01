@@ -25,6 +25,7 @@ dengan backend yang memiliki login dan aturan akses.
 | `index.html` | Kerangka halaman |
 | `css/style.css` | Tampilan |
 | `js/app.js` | Logika; pertanyaan, bobot, dan jangkar skor ada di `const Q` |
+| `img/psb-logo.webp` | Logo PSB di kepala halaman |
 | `vendor/exceljs.min.js` | ExcelJS 4.4.0 (lisensi MIT) untuk ekspor Excel |
 
 ## Privasi

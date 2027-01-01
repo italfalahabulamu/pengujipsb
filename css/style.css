@@ -1,5 +1,5 @@
-:root{--bg:#f6f7f4;--c:#fff;--t:#1b241e;--m:#5d6a61;--l:#d8ded8;--a:#1f6b45;--at:#fff;--w:#9a3412}
-@media(prefers-color-scheme:dark){:root{--bg:#121713;--c:#1b221d;--t:#e8eee9;--m:#9aa89e;--l:#313c34;--a:#5cc08a;--at:#08150e;--w:#fdba74}}
+:root{--bg:#f3f8fa;--c:#fff;--t:#10242b;--m:#4d6670;--l:#d3e2e8;--a:#016e8d;--at:#fff;--g:#3f7f1f;--gb:#5dab33;--w:#9a3412}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a1f;--c:#15252c;--t:#e6f1f4;--m:#9bb3bc;--l:#2b4550;--a:#5cc3e0;--at:#06222b;--g:#8fd45f;--gb:#6cbb42;--w:#fdba74}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:14px 14px 90px}h1{font-size:20px;margin:6px 0}h2{font-size:16px;margin:22px 0 8px}
 .card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;margin:10px 0}
@@ -23,7 +23,7 @@ nav button{flex:0 0 auto;min-height:44px;padding:8px 14px;scroll-snap-align:star
 .s{gap:8px;margin:12px 0}.s button{min-height:48px;font-size:20px;font-weight:600}
 .rb{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.4;color:var(--t);margin:5px 0}
 .rb b{flex:0 0 22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--at)}
-.r5 b{background:var(--a)}.r3 b{background:#a16207}.r1 b{background:var(--w)}
+.r5 b{background:var(--g)}.r3 b{background:#a16207}.r1 b{background:var(--w)}
 .card input[placeholder^="Bukti"]{min-height:44px}
 footer{box-shadow:0 -6px 16px rgba(0,0,0,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 footer button{min-height:46px}footer button.p{flex:1 1 140px;max-width:260px;font-size:17px}
@@ -39,10 +39,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .rk .nm{text-align:right;font-variant-numeric:tabular-nums}.rk .ak button{margin:0 6px 0 0;padding:6px 10px;font-size:13px}
 .rk-hapus td{white-space:normal;background:color-mix(in srgb,var(--w) 12%,var(--c))}.rk-hapus button{margin-left:6px}
 
-.cl .ok{color:var(--a);font-weight:600}.cl tr.aktif,.cl tr.aktif th{background:color-mix(in srgb,var(--a) 12%,var(--c))}.cl td{white-space:normal}.cl{min-width:560px}.cl button{margin:0;padding:6px 14px}
+.cl .ok{color:var(--g);font-weight:600}.cl tr.aktif,.cl tr.aktif th{background:color-mix(in srgb,var(--a) 12%,var(--c))}.cl td{white-space:normal}.cl{min-width:560px}.cl button{margin:0;padding:6px 14px}
 
 .rs{min-width:640px}.rs td{vertical-align:middle}.rs input,.rs select{min-width:0;padding:7px 8px;font-size:14px}.rs td:nth-child(2) input{min-width:170px}.rs td:nth-child(3) input{min-width:110px}.rs td:nth-child(4) select{min-width:76px}
-.ok{color:var(--a);font-weight:600;font-size:13px}
+.ok{color:var(--g);font-weight:600;font-size:13px}
 
 /* Rapikan tabel Rekap dan Setting */
 .rk{min-width:880px;border-collapse:separate;border-spacing:0}.rs{min-width:600px}
@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .rk .cat{white-space:normal;min-width:150px}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--w) 14%,var(--c));color:var(--w);margin:2px 4px 2px 0;white-space:nowrap}
 .nb{display:inline-block;min-width:48px;padding:4px 10px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
-.nb.n3{background:color-mix(in srgb,var(--a) 16%,var(--c));color:var(--a)}.nb.n2{background:color-mix(in srgb,#ca8a04 18%,var(--c));color:#854d0e}.nb.n1{background:color-mix(in srgb,var(--w) 16%,var(--c));color:var(--w)}
+.nb.n3{background:color-mix(in srgb,var(--gb) 20%,var(--c));color:var(--g)}.nb.n2{background:color-mix(in srgb,#ca8a04 18%,var(--c));color:#854d0e}.nb.n1{background:color-mix(in srgb,var(--w) 16%,var(--c));color:var(--w)}
 @media(prefers-color-scheme:dark){.nb.n2{color:#fde68a}}
 .rk tbody tr:hover{background:color-mix(in srgb,var(--a) 7%,var(--c))}
 .rs input,.rs select{border-color:transparent;background:transparent;width:100%}.rs input:hover,.rs select:hover{border-color:var(--l)}.rs input:focus,.rs select:focus{background:var(--c)}
@@ -63,16 +63,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .lp{padding:0}.lp summary{padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px;color:var(--a)}.lp[open] summary{border-bottom:1px solid var(--l)}
 .lp p{margin:10px 14px;font-size:14px;line-height:1.5;color:var(--t)}.lpc{margin:8px 14px;font-size:14px;line-height:1.45;border:1px solid var(--l);border-radius:10px;overflow:hidden}
-.lpc>div{padding:8px 10px;display:flex;gap:8px}.lpc b{flex:0 0 52px;font-size:12px}.lps{background:color-mix(in srgb,var(--w) 10%,var(--c))}.lps b{color:var(--w)}.lpb{background:color-mix(in srgb,var(--a) 9%,var(--c))}.lpb b{color:var(--a)}
+.lpc>div{padding:8px 10px;display:flex;gap:8px}.lpc b{flex:0 0 52px;font-size:12px}.lps{background:color-mix(in srgb,var(--w) 10%,var(--c))}.lps b{color:var(--w)}.lpb{background:color-mix(in srgb,var(--gb) 12%,var(--c))}.lpb b{color:var(--g)}
 .lp>p:last-child{margin-bottom:14px}
 .rs input,.rs select{border-bottom-color:var(--l)}
 .seg button{min-width:0;padding:10px 6px}.seg:has(button:nth-child(3):last-child) button{font-size:15px;line-height:1.25}
 
 /* Tab Hasil */
 .hs h2{margin:22px 0 8px}.hero{text-align:center;padding:20px 14px;border-width:2px}.hero .big{font-size:56px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}.hero .tf{font-size:18px;font-weight:700;margin-bottom:10px}
-.hero.n3{border-color:var(--a)}.hero.n3 .big,.hero.n3 .tf{color:var(--a)}.hero.n2{border-color:#ca8a04}.hero.n2 .big,.hero.n2 .tf{color:#a16207}.hero.n1{border-color:var(--w)}.hero.n1 .big,.hero.n1 .tf{color:var(--w)}.hero.kosong .big{color:var(--m)}
-.tag2{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600;margin:0 0 10px}.ok2{background:color-mix(in srgb,var(--a) 16%,var(--c));color:var(--a)}.w2{background:color-mix(in srgb,var(--w) 15%,var(--c));color:var(--w)}
+.hero.n3{border-color:var(--gb)}.hero.n3 .big,.hero.n3 .tf{color:var(--g)}.hero.n2{border-color:#ca8a04}.hero.n2 .big,.hero.n2 .tf{color:#a16207}.hero.n1{border-color:var(--w)}.hero.n1 .big,.hero.n1 .tf{color:var(--w)}.hero.kosong .big{color:var(--m)}
+.tag2{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600;margin:0 0 10px}.ok2{background:color-mix(in srgb,var(--gb) 20%,var(--c));color:var(--g)}.w2{background:color-mix(in srgb,var(--w) 15%,var(--c));color:var(--w)}
 .br{margin:4px 0 16px}.br:last-child{margin-bottom:4px}.brh{display:flex;justify-content:space-between;align-items:baseline;font-size:16px}.brh span{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.bar2{height:10px;border-radius:999px;background:color-mix(in srgb,var(--l) 70%,var(--c));overflow:hidden;margin:6px 0}.bar2 i{display:block;height:100%;background:var(--a);border-radius:999px}
+.bar2{height:10px;border-radius:999px;background:color-mix(in srgb,var(--l) 70%,var(--c));overflow:hidden;margin:6px 0}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--gb));border-radius:999px}
 .miss .s{align-items:center;justify-content:space-between;margin:10px 0 0}.miss .s button{flex:0 0 auto;min-height:44px}.miss{border-color:var(--w)}
 .ck{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 12px;border:1px solid var(--l);border-radius:10px;margin:10px 0;color:var(--t);font-size:15px;cursor:pointer}.ck input{width:22px;height:22px;margin:0;flex:0 0 auto}.ck:has(input:checked){border-color:var(--w);background:color-mix(in srgb,var(--w) 10%,var(--c))}
+
+/* Logo dan identitas PSB */
+.brand{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.logo{display:block;height:64px;width:auto;background:#fff;border-radius:12px;padding:4px 8px;flex:0 0 auto}
+.brand h1{margin:0;font-size:18px;line-height:1.25}.brand .m{margin-top:2px}
+body::before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--a) 50%,var(--gb) 50%)}
+@media(min-width:760px){.logo{height:76px}.brand h1{font-size:21px}}

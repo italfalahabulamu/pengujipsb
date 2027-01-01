@@ -78,7 +78,7 @@ const list=Object.values(rows).sort((a,b)=>a.nama.localeCompare(b.nama));if(!lis
 const wb=new ExcelJS.Workbook(),num=v=>v==null?null:Math.round(v*10)/10;
 const line={style:"thin",color:{argb:"FFB7C4BB"}},box={top:line,left:line,bottom:line,right:line};
 const paint=(c,bg,fg,size)=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:bg}};c.font={bold:true,color:{argb:fg},size:size||11};c.alignment={vertical:"middle",horizontal:"center",wrapText:true};c.border=box};
-const COL=["FF14532D","FF1D4E89","FF7C4A03","FF5B2A6E","FF8A1C1C"],SOFT=["FFDCEFE3","FFDCE8F7","FFFBEBD0","FFEFE0F5","FFF9DEDE"];
+const COL=["FF075A73","FF1D4E89","FF7C4A03","FF5B2A6E","FF8A1C1C"],SOFT=["FFD6EBF2","FFDCE8F7","FFFBEBD0","FFEFE0F5","FFF9DEDE"];
 function sheet(name,title,groups,data){const cols=groups.flatMap(g=>g[1]),n=cols.length;
 const ws=wb.addWorksheet(name,{views:[{state:"frozen",xSplit:2,ySplit:5}],pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"4:5"}});
 [[title,16,30],["Pesantren Modern Al-Falah Abu Lam U · Penerimaan Santri Baru 2027/2028",12,20],["Diunduh: "+new Date().toLocaleString("id-ID"),9,16]].forEach(([t,size,h],i)=>{const r=i+1;ws.getCell(r,1).value=t;ws.mergeCells(r,1,r,n);ws.getRow(r).height=h;const c=ws.getCell(r,1);if(i<2)paint(c,"FF14532D","FFFFFFFF",size);else c.font={italic:true,size,color:{argb:"FF5D6A61"}}});
@@ -142,7 +142,7 @@ c.append(el("div",{className:"bar"},el("h2",{textContent:"Daftar calon santri ("
 el("div",{className:"card"},el("label",{textContent:"Tempel dari Excel (kolom: nama, no. pendaftaran, jenjang)"}),el("textarea",{rows:4,ariaLabel:"Tempel daftar calon",value:paste,oninput:e=>paste=e.target.value}),el("button",{textContent:"Masukkan ke tabel",onclick:async()=>{let n=0,skip=0;for(const line of paste.split(/\r?\n/)){const[nama="",noreg="",j=""]=line.split(/\t|;/).map(x=>x.trim());if(!nama||/^nama/i.test(nama))continue;const x={id:uid(),nama,noreg,jenjang:["SMP","SMA"].includes(j.toUpperCase())?j.toUpperCase():""};if(Object.values(calon).some(o=>same(o,x))){skip++;continue}if(await putCalon(x)===false){skip++;continue}n++}paste="";msg=n+" calon ditambahkan"+(skip?", "+skip+" dilewati karena sudah ada.":".");render()}})));
 return c}
 function render(){const y=scrollY,a=$("app");a.textContent="";a.className=tab==5?"lebar":"";
-a.append(el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Pesantren Modern Al-Falah Abu Lam U",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null),
+a.append(el("div",{className:"brand"},el("img",{className:"logo",src:"img/psb-logo.webp",alt:"PSB, Penerimaan Santri Baru, Pesantren Modern Al-Falah Abu Lam U",width:"140",height:"72"}),el("div",{},el("h1",{textContent:"Penilaian Wawancara PSB 2027/2028"}),el("div",{className:"m hd"},"Penguji",cur.nama?el("span",{className:"chip",textContent:cur.nama}):null))),
 el("nav",{},...TABS.map((t,i)=>el("button",{textContent:t,className:i==tab?"on":"",onclick:()=>{tab=i;render();scrollTo(0,0)}}))));
 if(tab==0)a.append(el("div",{className:"card"},pick(),field("Nama calon santri","nama"),field("Nomor pendaftaran","noreg"),choose("Jenjang","jenjang",["SMP","SMA"]),field("Nama penguji","penguji")),
 el("p",{className:"m",textContent:"Jika ragu, pilih skor lebih rendah dan catat. Butir yang tidak diuji biarkan kosong. Nilai mandiri sebelum berdiskusi; jangan memberi label psikologis."}),labelPsi());
