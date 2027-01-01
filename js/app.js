@@ -39,11 +39,16 @@ el("p",{textContent:"Kenapa dihindari: penguji bukan psikolog, dan wawancara sin
 el("p",{textContent:"Yang ditulis cukup apa yang terlihat dan terdengar, dengan contoh nyata:"}),
 pr("Anak ini trauma","Menangis saat ditanya tentang asrama, diam sekitar 20 detik sebelum menjawab."),pr("Anak manja","Mandi dan menyiapkan baju masih dibantu ibu."),pr("Hiperaktif","Berdiri dan berpindah tempat 3 kali selama sesi."),
 el("p",{textContent:"Bila ada hal yang mengkhawatirkan, tulis perilakunya di kolom bukti atau catatan, lalu centang \"Wajib ditindaklanjuti tim\" di tab Hasil. Tim yang menentukan langkah berikutnya."}))}
+const CAT={quran:["Makhraj ث/ذ tertukar","Makhraj ع/ح lemah","Panjang pendek belum tepat","Sering berhenti","Perlu dieja","Lancar dan tenang"],santri:["Alasan dari diri sendiri","Dorongan orang tua","Menyebut contoh nyata","Jawaban singkat","Malu, perlu dipancing","Belum ada rencana"],wali:["Mendukung penuh","Ragu soal biaya","Khawatir anak jauh","Perlu penjelasan lagi"]};
 function item(g,q,i){const k=g+i,bar=el("div",{className:"s"});
 for(let v=1;v<=5;v++){const b=el("button",{textContent:v,className:cur.s[k]==v?"on":"",onclick:()=>{cur.s[k]=cur.s[k]==v?0:v;draft();[...bar.children].forEach((x,j)=>x.className=cur.s[k]==j+1?"on":"")}});bar.append(b)}
+const ni=el("input",{placeholder:"Bukti / catatan singkat",ariaLabel:"Catatan "+q[0],value:cur.n[k]||"",style:"margin-top:8px",oninput:e=>{cur.n[k]=e.target.value;draft();sinkron()}}),
+cek=t=>(cur.n[k]||"").split("; ").includes(t),qn=el("div",{className:"qn",role:"group",ariaLabel:"Catatan cepat untuk "+q[0]}),
+sinkron=()=>[...qn.children].forEach((b,j)=>{const on=cek(CAT[g][j]);b.setAttribute("aria-pressed",on);b.className=on?"on":""});
+CAT[g].forEach(t=>qn.append(el("button",{type:"button",textContent:t,onclick:()=>{const a=(cur.n[k]||"").split("; ").filter(Boolean);cur.n[k]=(a.includes(t)?a.filter(x=>x!=t):[...a,t]).join("; ");ni.value=cur.n[k];draft();sinkron()}})));sinkron();
 return el("div",{className:"card"},el("b",{className:"jd",textContent:(i+1)+". "+q[0]+(g=="wali"?"":" ("+q[1]+")")}),el("div",{className:"qs",textContent:q[2]}),bar,
 el("div",{className:"rb r5"},el("b",{textContent:"5"}),q[3]),el("div",{className:"rb r3"},el("b",{textContent:"3"}),q[4]),el("div",{className:"rb r1"},el("b",{textContent:"1"}),q[5]),
-el("input",{placeholder:"Bukti / catatan singkat",ariaLabel:"Catatan "+q[0],value:cur.n[k]||"",style:"margin-top:8px",oninput:e=>{cur.n[k]=e.target.value;draft()}}))}
+ni,qn)}
 
 /* ---- Spider chart profil per bagian (skor 1 sampai 5 tiap butir) ---- */
 function radarSvg(g,d){const L=Q[g],n=L.length,cx=130,cy=120,R=78,ang=i=>(-90+i*360/n)*Math.PI/180,pt=(i,v)=>[cx+R*v/5*Math.cos(ang(i)),cy+R*v/5*Math.sin(ang(i))],r1=x=>Math.round(x*10)/10;
@@ -70,7 +75,28 @@ async function delRecord(id){try{if(db)await db.doc("penilaian/"+id).delete();el
 delete rows[id];if(cur.id==id){cur=blank(cur.penguji);ls.set("draft",cur);dirty=false}msg="Penilaian dihapus."}catch{msg="Gagal menghapus. Coba lagi."}delRec="";render()}
 const endv=r=>{const q=score(r,"quran").v,s=score(r,"santri").v,a=ak(r);return q!=null&&s!=null&&a!=null?q*.4+a*.3+s*.3:null};
 const tgl=r=>{const d=new Date(r.waktu);return isNaN(d)?"":d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})},jam=r=>{const d=new Date(r.waktu);return isNaN(d)?"":d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".")};
-function recap(){const c=el("div");
+
+/* ---- Ringkasan panitia ---- */
+function ringkas(){const L=Object.values(rows),avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const daftar=calonList().filter(c=>c.nama),dinilai=new Set(L.map(r=>rkey(r)));
+const jen={};L.forEach(r=>{const j=r.jenjang||"Tanpa jenjang";(jen[j]=jen[j]||[]).push(r)});
+const per=Object.keys(jen).sort().map(j=>({jenjang:j,n:jen[j].length,quran:avg(jen[j].map(r=>score(r,"quran").v)),santri:avg(jen[j].map(r=>score(r,"santri").v)),akademik:avg(jen[j].map(ak)),akhir:avg(jen[j].map(endv))}));
+const sebar={};L.forEach(r=>{const e=endv(r);if(e!=null){const t=tafsir(e);sebar[t]=(sebar[t]||0)+1}});
+const tl=L.filter(r=>r.flag1||r.flag2).map(r=>({nama:r.nama,penguji:r.penguji,alasan:[r.flag1?"Anak menolak mondok":"",r.flag2?"Cara mengatasi masalah merugikan diri / orang lain":""].filter(Boolean),rek:r.rek||""}));
+const tanya=L.filter(r=>(r.tanya||"").trim()).map(r=>({nama:r.nama,teks:r.tanya.trim()}));
+const spp=L.filter(r=>(r.sppTgl&&!r.sppTgl.startsWith("Sanggup"))||(r.spp||"").startsWith("Perlu")).map(r=>({nama:r.nama,jawab:[r.sppTgl&&!r.sppTgl.startsWith("Sanggup")?"SPP tgl 1–10: "+r.sppTgl:"",(r.spp||"").startsWith("Perlu")?"Rencana pembayaran: "+r.spp:""].filter(Boolean).join("; ")}));
+const belum=daftar.filter(c=>![...dinilai].includes(rkey(c))).map(c=>c.nama);
+return{totalCalon:daftar.length,calonDinilai:daftar.filter(c=>dinilai.has(rkey(c))).length,penilaian:L.length,per,sebar,tl,tanya,spp,belum}}
+function ringkasanCard(){const R=ringkas(),c=el("div",{className:"card rsm"});
+c.append(el("h2",{textContent:"Ringkasan panitia"}),el("p",{textContent:R.calonDinilai+" dari "+R.totalCalon+" calon sudah dinilai ("+R.penilaian+" penilaian tersimpan)."+(R.belum.length?" Belum dinilai: "+R.belum.join(", ")+".":"")}));
+const t=el("table",{className:"rk"},el("thead",{},el("tr",{},...["Jenjang","Penilaian","Qur'an","Santri","Akademik","Nilai akhir"].map(x=>el("th",{scope:"col",textContent:x})))));const tb=el("tbody");
+R.per.forEach(x=>tb.append(el("tr",{},el("th",{scope:"row",textContent:x.jenjang}),el("td",{className:"nm",textContent:x.n}),el("td",{className:"nm",textContent:f(x.quran)}),el("td",{className:"nm",textContent:f(x.santri)}),el("td",{className:"nm",textContent:f(x.akademik)}),el("td",{className:"nm",textContent:f(x.akhir)}))));t.append(tb);c.append(el("div",{className:"tb rkw"},t));
+const sb=Object.entries(R.sebar);if(sb.length)c.append(el("p",{className:"m",textContent:"Sebaran nilai akhir: "+sb.map(([k,v])=>k+" "+v).join(", ")+"."}));
+const dl=(cls,jd,arr,fn,kosong)=>c.append(el("div",{className:cls},el("b",{textContent:jd+" ("+arr.length+")"}),arr.length?el("ul",{},...arr.map(x=>el("li",{textContent:fn(x)}))):el("p",{className:"m",textContent:kosong})));
+dl("rs-tl","Perlu ditindaklanjuti tim",R.tl,x=>x.nama+" — "+x.alasan.join(", ")+(x.rek?". Rekomendasi: "+x.rek:""),"Tidak ada.");
+dl("rs-spp","SPP perlu dibicarakan",R.spp,x=>x.nama+" — "+x.jawab,"Tidak ada.");
+dl("rs-q","Pertanyaan dari wali",R.tanya,x=>x.nama+": "+x.teks,"Belum ada pertanyaan.");return c}
+function recap(){const c=el("div");if(ready&&Object.keys(rows).length)c.append(ringkasanCard());
 if(!ready)c.append(el("p",{className:"m",textContent:"Memuat data…"}));
 else if(!Object.keys(rows).length)c.append(el("p",{className:"m",textContent:"Belum ada penilaian tersimpan."}));
 else{const list=Object.values(rows).sort((x,y)=>(y.waktu||"").localeCompare(x.waktu||"")),H=["No","Calon santri","Penguji","Tanggal uji","Jam","Qur'an","Santri","Wali","Akademik","Nilai akhir","Rekaman","Catatan","Aksi"];
@@ -89,6 +115,13 @@ const wb=new ExcelJS.Workbook(),num=v=>v==null?null:Math.round(v*10)/10;
 const line={style:"thin",color:{argb:"FFB7C4BB"}},box={top:line,left:line,bottom:line,right:line};
 const paint=(c,bg,fg,size)=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:bg}};c.font={bold:true,color:{argb:fg},size:size||11};c.alignment={vertical:"middle",horizontal:"center",wrapText:true};c.border=box};
 const COL=["FF075A73","FF1D4E89","FF7C4A03","FF5B2A6E","FF8A1C1C"],SOFT=["FFD6EBF2","FFDCE8F7","FFFBEBD0","FFEFE0F5","FFF9DEDE"];
+{const R=ringkas(),ws=wb.addWorksheet("Ringkasan",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0}});ws.columns=[{width:30},{width:14},{width:14},{width:14},{width:14},{width:14}];
+const T=ws.addRow(["RINGKASAN PANITIA SELEKSI SANTRI BARU"]);ws.mergeCells(T.number,1,T.number,6);paint(T.getCell(1),COL[0],"FFFFFFFF",14);T.height=26;
+ws.addRow(["Calon sudah dinilai",R.calonDinilai+" dari "+R.totalCalon]);ws.addRow(["Penilaian tersimpan",R.penilaian]);if(R.belum.length)ws.addRow(["Belum dinilai",R.belum.join(", ")]);ws.addRow([]);
+const H=ws.addRow(["Jenjang","Penilaian","Qur'an","Santri","Akademik","Nilai akhir"]);H.eachCell(c=>paint(c,SOFT[0],"FF10242B"));
+R.per.forEach(x=>{const r=ws.addRow([x.jenjang,x.n,num(x.quran),num(x.santri),num(x.akademik),num(x.akhir)]);r.eachCell(c=>{c.border=box})});ws.addRow([]);
+const blok=(jd,arr,fn)=>{const h=ws.addRow([jd+" ("+arr.length+")"]);ws.mergeCells(h.number,1,h.number,6);paint(h.getCell(1),SOFT[4],"FF10242B");h.getCell(1).alignment={horizontal:"left"};arr.forEach(x=>{const r=ws.addRow([fn(x)]);ws.mergeCells(r.number,1,r.number,6);r.getCell(1).alignment={wrapText:true,vertical:"top"};r.height=Math.max(18,Math.ceil(fn(x).length/95)*16)});if(!arr.length)ws.addRow(["Tidak ada."]);ws.addRow([])};
+blok("Perlu ditindaklanjuti tim",R.tl,x=>x.nama+" - "+x.alasan.join(", ")+(x.rek?". Rekomendasi: "+x.rek:""));blok("SPP perlu dibicarakan",R.spp,x=>x.nama+" - "+x.jawab);blok("Pertanyaan dari wali",R.tanya,x=>x.nama+": "+x.teks)}
 function sheet(name,title,groups,data){const cols=groups.flatMap(g=>g[1]),n=cols.length;
 const ws=wb.addWorksheet(name,{views:[{state:"frozen",xSplit:2,ySplit:5}],pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"4:5"}});
 [[title,16,30],["Pesantren Modern Al-Falah Abu Lam U · Penerimaan Santri Baru 2027/2028",12,20],["Diunduh: "+new Date().toLocaleString("id-ID"),9,16]].forEach(([t,size,h],i)=>{const r=i+1;ws.getCell(r,1).value=t;ws.mergeCells(r,1,r,n);ws.getRow(r).height=h;const c=ws.getCell(r,1);if(i<2)paint(c,"FF14532D","FFFFFFFF",size);else c.font={italic:true,size,color:{argb:"FF5D6A61"}}});
