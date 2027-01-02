@@ -161,9 +161,8 @@ const d=window.claude&&await window.claude.use("downloads");if(d)await d.save({f
 let saving=false;
 async function save(){if(saving)return;if(rec.state!="idle"){msg="Hentikan rekaman dulu (tombol merah), lalu simpan.";return render()}if(!ready){msg="Data masih dimuat, coba lagi sebentar.";return render()}if(!cur.nama.trim()||!cur.penguji.trim()){msg="Isi nama calon dan nama penguji dulu.";tab=0;return render()}
 if(Object.values(rows).some(r=>r.id!=cur.id&&same(r,cur)&&r.penguji.trim()==cur.penguji.trim())){msg="Calon ini sudah pernah Anda nilai. Buka dari tab Rekap untuk mengubahnya.";return render()}
-const tanpaRek=izinGet(rkey(cur))&&!jmlRek(cur);
 saving=true;msg="Menyimpan…";render();const r=JSON.parse(JSON.stringify({...cur,waktu:new Date().toISOString()}));
-try{if(db)await db.doc("penilaian/"+r.id).set(r);if(!db&&!ls.set("rows",{...rows,[r.id]:r}))throw 0;rows[r.id]=r;const ok=(db?"Tersimpan: ":"Tersimpan di perangkat ini saja: ")+r.nama+(tanpaRek?" Catatan: belum ada rekaman untuk calon ini.":"");
+try{if(db)await db.doc("penilaian/"+r.id).set(r);if(!db&&!ls.set("rows",{...rows,[r.id]:r}))throw 0;rows[r.id]=r;const ok=(db?"Tersimpan: ":"Tersimpan di perangkat ini saja: ")+r.nama;
 if(stable(cur)===stable({...r,id:cur.id})){cur=blank(ls.get("penguji")||r.penguji);ls.set("draft",cur);dirty=false;tab=0;const nx=calonBerikut(r);if(nx){cur.nama=nx.nama;cur.noreg=nx.noreg;cur.jenjang=nx.jenjang||"";draft();msg=ok+" Calon berikutnya: "+nx.nama+"."}else msg=ok+(calonList().some(c=>c.nama)?" Semua calon sudah Anda nilai.":". Siap untuk calon berikutnya.");scrollTo(0,0)}else{dirty=true;msg=ok+". Ada perubahan baru, tekan Simpan lagi."}}catch{msg="Gagal menyimpan. Isian masih ada, coba lagi."}saving=false;render()}
 let armed=false,calon=ls.get("calon")||{},calonReady=false,delId="",paste="";
 if(!cur.penguji)cur.penguji=ls.get("penguji")||"";
@@ -347,7 +346,6 @@ el("div",{className:"card"},el("label",{textContent:"Tempel dari Excel (kolom: n
 return c}
 
 /* ---- Perekam suara: disimpan di IndexedDB perangkat ini, diunduh manual ---- */
-const izinGet=n=>(ls.get("izin")||{})[n],izinSet=(n,v)=>{const o=ls.get("izin")||{};o[n]=v;ls.set("izin",o)};
 const rkey=d=>((d.noreg||d.nama)||"").trim().toLowerCase();
 let kunciTab=null,rec={state:"idle"},recs=[],delRek="",wl=null,tick=null;
 const idb=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error("idb"));const r=indexedDB.open("psb-rekam",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("rec",{keyPath:"id"});d.createObjectStore("chunk",{autoIncrement:true}).createIndex("rid","rid")};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -392,10 +390,8 @@ const IK={jeda:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tru
 const ikb=(ik,cls,label,fn)=>el("button",{type:"button",className:"ib "+cls,innerHTML:ik,ariaLabel:label,title:label,onclick:fn});
 function rekamBuang(){if(rec.state=="idle")return;if(!rec.konfirmBuang){rec.konfirmBuang=true;msg="Ketuk tombol tempat sampah sekali lagi untuk membuang rekaman ini.";return render()}rec.discard=true;rekamStop()}
 function rbar(){
-if(rec.state=="idle"&&!cur.nama)return el("div",{className:"rbar"},el("span",{className:"m izin",textContent:"Pilih calon di tab Data dulu, lalu centang izin wali untuk mulai merekam."}),el("button",{type:"button",className:"pill rmulai",disabled:true,ariaLabel:"Mulai merekam (pilih calon dulu)"},el("span",{innerHTML:IK.mic}),el("span",{textContent:"Rekam"})));
-if(rec.state=="idle"){const k=rkey(cur),ok=!!izinGet(k);
-return el("div",{className:"rbar"},el("label",{className:"izin"},el("input",{type:"checkbox",checked:ok,onchange:e=>{izinSet(k,e.target.checked);render()}}),el("span",{textContent:"Wali mengizinkan wawancara direkam"})),
-el("button",{type:"button",className:"pill rmulai",disabled:!ok,ariaLabel:"Mulai merekam wawancara "+cur.nama,onclick:rekamMulai},el("span",{innerHTML:IK.mic}),el("span",{textContent:"Rekam"})))}
+if(rec.state=="idle"&&!cur.nama)return el("div",{className:"rbar"},el("span",{className:"m izin",textContent:"Pilih calon di tab Data dulu untuk mulai merekam."}),el("button",{type:"button",className:"pill rmulai",disabled:true,ariaLabel:"Mulai merekam (pilih calon dulu)"},el("span",{innerHTML:IK.mic}),el("span",{textContent:"Rekam"})));
+if(rec.state=="idle")return el("div",{className:"rbar"},el("button",{type:"button",className:"pill rmulai",ariaLabel:"Mulai merekam wawancara "+cur.nama,onclick:rekamMulai},el("span",{innerHTML:IK.mic}),el("span",{textContent:"Rekam"})));
 if(rec.state=="menyimpan")return el("div",{className:"rbar rec"},el("span",{className:"m",textContent:"Menyimpan rekaman…"}));
 const jd=rec.state=="pause";
 return el("div",{className:"rbar rec"+(jd?" jeda":"")},el("div",{className:"pilbar"},

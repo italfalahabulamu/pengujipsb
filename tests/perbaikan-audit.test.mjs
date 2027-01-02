@@ -29,7 +29,7 @@ for(const urut of [[["a","Tanpa Nomor"],["b","Budi","2"]],[["b","Budi","2"],["a"
  const FILE=(sw.match(/const FILE = \[([\s\S]*?)\]/)||["",""])[1];const miss=fs.readdirSync(new URL("../img",import.meta.url)).filter(f=>!FILE.includes("img/"+f));ok("5 semua berkas img/ ada di daftar offline",miss.length==0,"kurang: "+miss.join(","))}
 // 6 lintas tab
 {const ctx=await b.newContext({permissions:["microphone"]});const A=await baru(ctx,{penguji:"U",calon});
- await A.p.locator("nav button").nth(0).click();await A.p.getByRole("button",{name:/Nilai Budi/}).click();await A.p.locator(".izin input").check();await A.p.locator(".rmulai").click();await A.p.waitForTimeout(1800);
+ await A.p.locator("nav button").nth(0).click();await A.p.getByRole("button",{name:/Nilai Budi/}).click();await A.p.locator(".rmulai").click();await A.p.waitForTimeout(1800);
  const B=await baru(ctx);await B.p.waitForTimeout(800);
  const mid=await A.p.evaluate(()=>new Promise(r=>{const q=indexedDB.open("psb-rekam");q.onsuccess=()=>{const g=q.result.transaction("rec").objectStore("rec").getAll();g.onsuccess=()=>{q.result.close();r(g.result.map(x=>x.status))}}}));
  ok("6 tab kedua membiarkan status merekam",mid.length==1&&mid[0]=="merekam",JSON.stringify(mid));

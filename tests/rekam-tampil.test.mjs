@@ -6,5 +6,6 @@ for(const i of [0,5,6]){await p.locator("nav button").nth(i).click(); ok("bilah 
 ok("tombol Rekam mati",await p.locator(".rmulai").isDisabled());
 ok("petunjuk pilih calon dulu",(await p.locator(".rbar").innerText()).includes("Pilih calon"));
 await p.locator("nav button").nth(0).click(); await p.getByRole("button",{name:/Nilai Ahmad/}).click();
-ok("setelah calon dipilih: ada centang izin",await p.locator(".izin input").count()==1);
+ok("setelah calon dipilih: tidak ada centang izin",await p.locator(".izin input").count()==0);
+ok("setelah calon dipilih: tombol Rekam langsung aktif",await p.locator(".rmulai").isEnabled());
 ok("tanpa error JS",err.length==0); console.log(err); await b.close(); process.exit(fail?1:0);
